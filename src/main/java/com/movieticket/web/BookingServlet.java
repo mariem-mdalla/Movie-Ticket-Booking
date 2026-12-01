@@ -2,6 +2,7 @@ package com.movieticket.web;
 
 import com.movieticket.service.BookingService;
 import com.movieticket.service.SeatAlreadyTakenException;
+import com.movieticket.security.SecuritySupport;
 import jakarta.inject.Inject;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -51,7 +52,7 @@ public class BookingServlet extends HttpServlet {
         }
 
         try {
-            Long userId = bookingService.temporaryDemoCustomerId();
+            Long userId = SecuritySupport.currentUserId(request);
             String confirmationCode = bookingService.reserveSeats(showtimeId, seatIds, userId);
             response.sendRedirect(response.encodeRedirectURL(
                     request.getContextPath() + "/reservation?code=" + confirmationCode));

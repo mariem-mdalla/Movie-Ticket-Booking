@@ -14,6 +14,7 @@
         <h1>Reservation confirmed</h1>
         <section class="card reservation-card">
             <p class="reservation-code">Confirmation code: <strong><c:out value="${reservation.confirmationCode}" /></strong></p>
+            <p class="notice-message">Show this confirmation code to cinema staff when you arrive for check-in.</p>
             <h2><c:out value="${reservation.movieTitle}" /></h2>
             <p><c:out value="${reservation.displayDate}" /></p>
             <p><c:out value="${reservation.displayStartTime}" />–<c:out value="${reservation.displayEndTime}" /> · <c:out value="${reservation.auditoriumName}" /></p>

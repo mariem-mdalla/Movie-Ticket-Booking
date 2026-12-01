@@ -6,6 +6,7 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 
 import java.util.List;
+import java.util.Optional;
 
 @ApplicationScoped
 public class MovieRepository {
@@ -22,5 +23,13 @@ public class MovieRepository {
 
     public void save(Movie movie) {
         entityManager.persist(movie);
+    }
+
+    public Optional<Movie> findById(Long id) {
+        return Optional.ofNullable(entityManager.find(Movie.class, id));
+    }
+
+    public void update(Movie movie) {
+        entityManager.merge(movie);
     }
 }

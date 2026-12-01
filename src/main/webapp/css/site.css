@@ -69,7 +69,12 @@ p { margin: 0.6rem 0; }
 .site-nav { display: flex; align-items: center; gap: 1.1rem; flex-wrap: wrap; }
 .site-nav a { color: var(--text); text-decoration: none; font-weight: 600; }
 .site-nav a:hover { color: var(--gold); }
-.account-placeholder { color: var(--muted); font-size: 0.9rem; }
+.account-actions { display: flex; align-items: center; gap: 0.85rem; flex-wrap: wrap; }
+.account-actions a { color: var(--text); text-decoration: none; font-weight: 600; }
+.account-actions a:hover { color: var(--gold); }
+.account-name { color: var(--muted); font-size: 0.9rem; }
+.logout-form { display: inline-flex; margin: 0; }
+.logout-form button { padding: 0.35rem 0.65rem; font-size: 0.9rem; }
 
 main.page-shell { flex: 1; padding-top: clamp(1.5rem, 4vw, 3rem); padding-bottom: 3rem; }
 .page-intro { max-width: 68ch; color: var(--muted); margin-top: -0.5rem; margin-bottom: 1.5rem; }
@@ -121,6 +126,13 @@ button:disabled { cursor: not-allowed; opacity: 0.48; }
 .error-card h1, .error-card .error-message { color: #f08b83; }
 .error-message { padding: 0.7rem 0.9rem; border-radius: 0.55rem; background: rgba(217, 107, 101, 0.12); }
 .error-message:empty { display: none; }
+.field-error { display: block; color: #f08b83; font-size: 0.92rem; }
+.notice-message { padding: 0.7rem 0.9rem; border-radius: 0.55rem; color: var(--text); background: rgba(226, 184, 75, 0.12); }
+.form-card { max-width: 34rem; }
+.form-field { display: grid; gap: 0.3rem; }
+.form-actions { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.reservation-list { display: grid; gap: 1rem; padding: 0; list-style: none; }
+.reservation-list .card { margin: 0; }
 
 .site-footer { border-top: 1px solid var(--line); color: var(--muted); }
 .site-footer__inner { padding: 1.2rem 0 1.5rem; font-size: 0.9rem; }
@@ -191,7 +203,7 @@ button:disabled { cursor: not-allowed; opacity: 0.48; }
 @media (max-width: 600px) {
     .site-header__inner { align-items: flex-start; }
     .site-nav { gap: 0.8rem; }
-    .account-placeholder { width: 100%; }
+    .account-actions { width: 100%; }
     .seat-row { grid-template-columns: 1.2rem repeat(8, minmax(1.55rem, 2rem)); gap: 0.2rem; }
     .seat { border-radius: 0.4rem; font-size: 0.8rem; }
     main.page-shell { width: min(100% - 1.25rem, 1100px); }

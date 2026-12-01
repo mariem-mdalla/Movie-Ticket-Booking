@@ -30,4 +30,9 @@ public class UserRepository {
     public void save(User user) {
         entityManager.persist(user);
     }
+
+    public void saveAndFlush(User user) {
+        entityManager.persist(user);
+        entityManager.flush();
+    }
 }

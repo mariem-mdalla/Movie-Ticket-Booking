@@ -5,6 +5,26 @@
             <a href="${pageContext.request.contextPath}/movies">Movies</a>
             <a href="${pageContext.request.contextPath}/showtimes">Showtimes</a>
         </nav>
-        <span class="account-placeholder" aria-label="Account controls will be added in Milestone 7">Login / Logout</span>
+        <div class="account-actions">
+            <c:choose>
+                <c:when test="${not empty sessionScope.authUserId}">
+                    <span class="account-name"><c:out value="${sessionScope.authUsername}" /></span>
+                    <c:if test="${sessionScope.authRole eq 'CUSTOMER'}">
+                        <a href="${pageContext.request.contextPath}/my/reservations">My Reservations</a>
+                    </c:if>
+                    <c:if test="${sessionScope.authRole eq 'ADMIN'}">
+                        <a href="${pageContext.request.contextPath}/admin">Admin dashboard</a>
+                    </c:if>
+                    <form class="logout-form" method="post" action="${pageContext.request.contextPath}/logout">
+                        <input type="hidden" name="_csrf" value="${csrfToken}">
+                        <button type="submit">Logout</button>
+                    </form>
+                </c:when>
+                <c:otherwise>
+                    <a href="${pageContext.request.contextPath}/login">Login</a>
+                    <a href="${pageContext.request.contextPath}/register">Register</a>
+                </c:otherwise>
+            </c:choose>
+        </div>
     </div>
 </header>

@@ -6,6 +6,7 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 
 import java.util.List;
+import java.util.Optional;
 
 @ApplicationScoped
 public class AuditoriumRepository {
@@ -22,5 +23,9 @@ public class AuditoriumRepository {
 
     public void save(Auditorium auditorium) {
         entityManager.persist(auditorium);
+    }
+
+    public Optional<Auditorium> findById(Long id) {
+        return Optional.ofNullable(entityManager.find(Auditorium.class, id));
     }
 }

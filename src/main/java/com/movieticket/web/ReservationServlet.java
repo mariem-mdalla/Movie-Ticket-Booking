@@ -2,6 +2,8 @@ package com.movieticket.web;
 
 import com.movieticket.service.BookingService;
 import com.movieticket.service.view.ReservationView;
+import com.movieticket.security.ReservationAccessDeniedException;
+import com.movieticket.security.SecuritySupport;
 import jakarta.inject.Inject;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -28,7 +30,15 @@ public class ReservationServlet extends HttpServlet {
             return;
         }
 
-        Optional<ReservationView> reservation = bookingService.findByConfirmationCode(code);
+        Optional<ReservationView> reservation;
+        try {
+            reservation = bookingService.findByConfirmationCode(
+                    code, SecuritySupport.currentUserId(request));
+        } catch (ReservationAccessDeniedException exception) {
+            showError(request, response, HttpServletResponse.SC_NOT_FOUND,
+                    "That reservation could not be found.");
+            return;
+        }
         if (reservation.isEmpty()) {
             showError(request, response, HttpServletResponse.SC_NOT_FOUND,
                     "That reservation could not be found.");

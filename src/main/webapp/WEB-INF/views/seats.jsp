@@ -37,6 +37,7 @@
                   data-price="${seatMap.showtime.price}"
                   data-status-url="${pageContext.request.contextPath}/showtimes/seats/status?id=${seatMap.showtime.id}">
                 <input type="hidden" name="showtimeId" value="${seatMap.showtime.id}">
+                <input type="hidden" name="_csrf" value="${csrfToken}">
                 <p class="page-intro">Choose up to 6 seats. Gray seats are already taken.</p>
                 <div class="seat-map-grid">
                     <c:forEach var="row" items="${seatMap.rows}">

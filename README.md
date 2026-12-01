@@ -1,12 +1,24 @@
 # Movie Ticket Booking
 
-This is a university project built with Jakarta EE 11. Milestone 1 is a walking skeleton: a Maven WAR containing a welcome servlet that forwards to a JSP page.
+This is a university movie-ticket booking project built with Jakarta EE 11, Java 21, Maven, and WildFly. It includes movie/showtime browsing, seat booking, customer accounts, and reservation history.
 
 ## Prerequisites
 
 - Eclipse Temurin JDK 21
 - Maven (the Maven wrapper is included)
 - WildFly 41.0.1.Final for manual deployment. WildFly 41 supports the Jakarta EE 11 platform on Java 21.
+
+## Local demonstration accounts
+
+These accounts are seeded for local development demonstrations only. New registrations always receive the CUSTOMER role.
+
+| Role | Username | Password |
+| --- | --- | --- |
+| ADMIN | `admin` | `Admin123!` |
+| ADMIN | `admin2` | `Admin456!` |
+| CUSTOMER | `demo-customer` | `Customer123!` |
+
+Do not use these demonstration credentials on a public or production server.
 
 ## Build
 
@@ -45,4 +57,4 @@ After deployment completes, open:
 http://localhost:8080/MovieTicketBooking-1.0-SNAPSHOT/
 ```
 
-Deployment and browser loading have not yet been tested as part of this milestone run.
+The Milestone 7 WAR builds with the Maven wrapper. WildFly deployment and browser authentication checks were not performed in this run.

@@ -11,6 +11,7 @@ import com.movieticket.repository.ReservationSeatRepository;
 import com.movieticket.repository.SeatRepository;
 import com.movieticket.repository.ShowtimeRepository;
 import com.movieticket.repository.UserRepository;
+import com.movieticket.security.ReservationAccessDeniedException;
 import com.movieticket.service.view.ReservationView;
 import jakarta.ejb.TransactionAttribute;
 import jakarta.ejb.TransactionAttributeType;
@@ -30,8 +31,6 @@ import java.util.UUID;
 
 @Stateless
 public class BookingService {
-
-    private static final String TEMPORARY_DEMO_USERNAME = "demo-customer";
 
     @Inject
     private ShowtimeRepository showtimeRepository;
@@ -60,7 +59,7 @@ public class BookingService {
         Showtime showtime = showtimeRepository.findWithMovieAndAuditorium(showtimeId)
                 .orElseThrow(() -> new IllegalArgumentException("That showtime could not be found."));
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("The demo customer is unavailable."));
+                .orElseThrow(() -> new IllegalArgumentException("The logged-in account is unavailable."));
         List<Seat> seats = seatRepository.findByIdsAndAuditoriumId(
                 seatIds, showtime.getAuditorium().getId()
         );
@@ -107,32 +106,61 @@ public class BookingService {
         return confirmationCode;
     }
 
-    public Long temporaryDemoCustomerId() {
-        return userRepository.findByUsername(TEMPORARY_DEMO_USERNAME)
-                .map(User::getId)
-                .orElseThrow(() -> new IllegalStateException("Temporary demo customer was not seeded."));
+    @TransactionAttribute(TransactionAttributeType.REQUIRED)
+    public Optional<ReservationView> findByConfirmationCode(String code, Long viewerId) {
+        if (viewerId == null) {
+            throw new ReservationAccessDeniedException();
+        }
+        return reservationRepository.findByConfirmationCode(code).map(reservation -> {
+            User viewer = userRepository.findById(viewerId)
+                    .orElseThrow(ReservationAccessDeniedException::new);
+            assertCanView(reservation, viewer);
+            return toReservationView(reservation);
+        });
     }
 
     @TransactionAttribute(TransactionAttributeType.REQUIRED)
-    public Optional<ReservationView> findByConfirmationCode(String code) {
-        return reservationRepository.findByConfirmationCode(code).map(reservation -> {
-            List<String> seatLabels = reservation.getReservationSeats().stream()
-                    .map(reservationSeat -> reservationSeat.getSeat().getRowLabel()
-                            + reservationSeat.getSeat().getSeatNumber())
-                    .sorted(Comparator.naturalOrder())
-                    .toList();
-            Showtime showtime = reservation.getShowtime();
-            return new ReservationView(
-                    reservation.getConfirmationCode(),
-                    showtime.getMovie().getTitle(),
-                    showtime.getAuditorium().getName(),
-                    showtime.getStartTime(),
-                    showtime.calculateEndTime(),
-                    seatLabels,
-                    reservation.getTotalPrice(),
-                    reservation.getStatus()
-            );
-        });
+    public List<ReservationView> findMyReservations(Long customerId) {
+        if (customerId == null) {
+            throw new ReservationAccessDeniedException();
+        }
+        User customer = userRepository.findById(customerId)
+                .orElseThrow(ReservationAccessDeniedException::new);
+        if (customer.getRole() != com.movieticket.entity.Role.CUSTOMER) {
+            throw new ReservationAccessDeniedException();
+        }
+        return reservationRepository.findByUserIdNewestFirst(customerId).stream()
+                .peek(reservation -> assertCanView(reservation, customer))
+                .map(this::toReservationView)
+                .toList();
+    }
+
+    public void assertCanView(Reservation reservation, User viewer) {
+        if (reservation == null || viewer == null
+                || (viewer.getRole() != com.movieticket.entity.Role.ADMIN
+                && (viewer.getRole() != com.movieticket.entity.Role.CUSTOMER
+                || !reservation.getUser().getId().equals(viewer.getId())))) {
+            throw new ReservationAccessDeniedException();
+        }
+    }
+
+    private ReservationView toReservationView(Reservation reservation) {
+        List<String> seatLabels = reservation.getReservationSeats().stream()
+                .map(reservationSeat -> reservationSeat.getSeat().getRowLabel()
+                        + reservationSeat.getSeat().getSeatNumber())
+                .sorted(Comparator.naturalOrder())
+                .toList();
+        Showtime showtime = reservation.getShowtime();
+        return new ReservationView(
+                reservation.getConfirmationCode(),
+                showtime.getMovie().getTitle(),
+                showtime.getAuditorium().getName(),
+                showtime.getStartTime(),
+                showtime.calculateEndTime(),
+                seatLabels,
+                reservation.getTotalPrice(),
+                reservation.getStatus()
+        );
     }
 
     private boolean isSeatUniqueConstraintViolation(Throwable exception) {
