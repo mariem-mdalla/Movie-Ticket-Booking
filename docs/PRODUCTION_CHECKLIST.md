@@ -18,7 +18,7 @@ Use this checklist before the final submission or any production deployment. Kee
 - [ ] BCrypt password hashing uses a cost of at least 10.
 - [ ] Error pages and JSON errors do not expose stack traces.
 - [ ] Login, both roles, server-side authorization, and CSRF protection have been exercised.
-- [ ] Authorization is enforced on both web and REST paths. REST authorization is not implemented yet.
+- [x] Authorization is enforced on web and REST paths in code. The REST path reuses the service ownership check; runtime verification remains pending.
 - [ ] Invalid input produces field-level or controlled API messages, never a stack trace.
 
 ## Build, deployment, and final evidence
@@ -30,7 +30,7 @@ Use this checklist before the final submission or any production deployment. Kee
 - [ ] The seat uniqueness rule has a test that would fail if the implementation were removed.
 - [ ] The entities and relationships are mapped, and the ER diagram matches them.
 - [ ] JPQL uses named parameters; no query is assembled by concatenating user input.
-- [ ] `docs/api.md` matches the implemented API responses and includes a runnable request collection.
+- [x] `docs/api.md` documents the implemented API responses; the runnable Windows request script is in `requests/milestone-9-api.ps1`.
 - [ ] The README explains development and production setup, tests, roles, API, class scopes, and known limitations.
 - [ ] `AI_USAGE.md` is present and accurately describes AI assistance.
 - [ ] No credentials, `target/` output, IDE files, or database files are committed; the final commit is tagged `final-submission`.

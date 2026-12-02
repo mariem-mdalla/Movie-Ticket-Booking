@@ -2,19 +2,23 @@ package com.movieticket.web;
 
 import com.movieticket.security.SecuritySupport;
 import com.movieticket.service.AdminService;
+import com.movieticket.service.PosterStorage;
 import jakarta.inject.Inject;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.annotation.MultipartConfig;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
+import java.net.URI;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.NoSuchElementException;
 
 @WebServlet("/admin/movies/form")
+@MultipartConfig(maxFileSize = 10L * 1024 * 1024, maxRequestSize = 11L * 1024 * 1024)
 public class AdminMovieFormServlet extends HttpServlet {
     @Inject private AdminService adminService;
 
@@ -39,7 +43,7 @@ public class AdminMovieFormServlet extends HttpServlet {
     }
 
     @Override protected void doPost(HttpServletRequest request, HttpServletResponse response)
-            throws IOException {
+            throws IOException, ServletException {
         Long id = parseId(request.getParameter("id"));
         if (request.getParameter("id") != null && id == null) {
             response.sendRedirect(request.getContextPath() + "/admin/movies/form?id="
@@ -59,22 +63,42 @@ public class AdminMovieFormServlet extends HttpServlet {
         } catch (NumberFormatException exception) {
             errors.put("durationMinutes", "Enter a whole number from 1 to 400.");
         }
+        String posterUrl = value(request, "posterUrl").trim();
+        if (posterUrl.isBlank() && id != null) {
+            posterUrl = adminService.findMovie(SecuritySupport.currentUserId(request), id)
+                    .map(com.movieticket.entity.Movie::getPosterUrl).orElse("");
+        }
+        if (!posterUrl.isBlank() && !isAllowedPosterUrl(posterUrl)) {
+            errors.put("posterUrl", "Use an http(s) poster URL or upload a JPG/PNG image.");
+        }
         if (!errors.isEmpty()) {
             HttpSession session = request.getSession();
             session.setAttribute("adminMovieErrors", errors);
             Map<String, String> values = new java.util.HashMap<>();
             values.put("id", value(request, "id")); values.put("title", title);
             values.put("description", value(request, "description")); values.put("durationMinutes", durationRaw);
-            values.put("rating", value(request, "rating")); values.put("posterUrl", value(request, "posterUrl"));
+            values.put("rating", value(request, "rating")); values.put("posterUrl", posterUrl);
             session.setAttribute("adminMovieValues", values);
             response.sendRedirect(request.getContextPath() + "/admin/movies/form" + (id == null ? "" : "?id=" + id));
             return;
         }
         try {
+            String uploadedPoster = PosterStorage.store(request.getPart("posterFile"));
+            if (uploadedPoster != null) posterUrl = uploadedPoster;
             adminService.saveMovie(SecuritySupport.currentUserId(request), id, title.trim(),
                     value(request, "description").trim(), duration, value(request, "rating").trim(),
-                    value(request, "posterUrl").trim());
+                    posterUrl);
             response.sendRedirect(request.getContextPath() + "/admin/movies?updated=1");
+        } catch (IllegalArgumentException exception) {
+            errors.put("posterFile", exception.getMessage());
+            HttpSession session = request.getSession();
+            session.setAttribute("adminMovieErrors", errors);
+            Map<String, String> values = new java.util.HashMap<>();
+            values.put("id", value(request, "id")); values.put("title", title);
+            values.put("description", value(request, "description")); values.put("durationMinutes", durationRaw);
+            values.put("rating", value(request, "rating")); values.put("posterUrl", posterUrl);
+            session.setAttribute("adminMovieValues", values);
+            response.sendRedirect(request.getContextPath() + "/admin/movies/form" + (id == null ? "" : "?id=" + id));
         } catch (NoSuchElementException exception) {
             response.sendRedirect(request.getContextPath() + "/admin/movies/form?id=" + id);
         }
@@ -82,6 +106,16 @@ public class AdminMovieFormServlet extends HttpServlet {
 
     private String value(HttpServletRequest request, String name) {
         String value = request.getParameter(name); return value == null ? "" : value;
+    }
+    private boolean isAllowedPosterUrl(String value) {
+        if (value.matches("/posters/[0-9a-fA-F-]{36}\\.(?:jpg|png)")) return true;
+        try {
+            URI uri = URI.create(value);
+            return uri.getHost() != null && ("http".equalsIgnoreCase(uri.getScheme())
+                    || "https".equalsIgnoreCase(uri.getScheme()));
+        } catch (IllegalArgumentException exception) {
+            return false;
+        }
     }
     private Long parseId(String raw) {
         try { long id = Long.parseLong(raw); return id > 0 ? id : null; }

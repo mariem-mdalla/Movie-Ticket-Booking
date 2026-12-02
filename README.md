@@ -20,6 +20,10 @@ These accounts are seeded for local development demonstrations only. New registr
 
 Do not use these demonstration credentials on a public or production server.
 
+## Movie posters
+
+Admins can upload JPG or PNG posters up to 2 MB from the movie form. The files are stored outside the WAR in the server user's `~/.cinema-movie-ticket-booking/posters` folder; set the Java system property `movie.poster.dir` to use a different folder. Keep this folder backed up with the database because movie records refer to the stored poster paths.
+
 ## Build
 
 From the project root, run:

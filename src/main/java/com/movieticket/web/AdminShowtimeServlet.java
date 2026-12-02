@@ -24,6 +24,7 @@ public class AdminShowtimeServlet extends HttpServlet {
     @Override protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         Long userId = SecuritySupport.currentUserId(request);
+        request.setAttribute("turnaroundMinutes", AdminService.MIN_SHOWTIME_TURNAROUND_MINUTES);
         request.setAttribute("movies", adminService.listMovies(userId));
         request.setAttribute("auditoriums", adminService.listAuditoriums(userId));
         HttpSession session = request.getSession(false);

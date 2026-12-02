@@ -41,7 +41,7 @@ This file points to the places where the main security checks happen. The checks
 - `SecurityFilter` protects `/admin` and `/admin/*` and requires the session role `ADMIN` before a request reaches an admin page.
 - `AdminService.requireAdmin()` independently reloads the acting user by ID and checks `Role.ADMIN` at the start of every public service operation. This is the service-side check, so another caller cannot rely only on the web filter.
 - Admin POST forms include `_csrf`; the existing `SecurityFilter` validates every state-changing request before dispatching it. Movie updates and showtime creation use POST/Redirect/GET.
-- `AdminService.checkInReservation()` is the single place for the reservation status rule. Only `CONFIRMED` is eligible; already checked-in and cancelled reservations return safe outcomes without changing state. The CONFIRMED-to-CHECKED_IN assignment is currently a student TODO and therefore check-in is not complete yet.
+- `AdminService.checkInReservation()` is the single place for the reservation status rule. Only `CONFIRMED` is eligible; already checked-in and cancelled reservations return safe outcomes without changing state. A successful check-in changes the status to `CHECKED_IN` in the service transaction.
 - The admin reservation view is built inside `AdminService` while the transaction is open. `ReservationRepository` fetches the customer with an entity graph so the JSP does not traverse lazy data after the service returns.
 
 ## Error handling and dependency scope
@@ -49,9 +49,15 @@ This file points to the places where the main security checks happen. The checks
 - `SecurityFilter` and `MyReservationsServlet` route access denials to `forbidden.jsp`; `web.xml` also maps HTTP 403 to that page. Existing 404/500/unexpected-error mappings continue to use the safe generic error page.
 - `at.favre.lib:bcrypt` is the single normal-scope dependency. Jakarta EE APIs stay `provided` because WildFly supplies them. BCrypt must be packaged in the WAR because it is an application library, not part of Jakarta EE or WildFly's platform API.
 
-## REST API path (planned, Milestone 9)
+## REST API path (Milestone 9)
 
-**Not implemented yet.** REST resources must reuse the application's existing service methods for the requested operations and apply the same checks as the web paths: require login for protected operations, enforce the ADMIN role on admin endpoints, and call `BookingService.assertCanView()` for reservation reads. Do not copy these rules into separate REST-only checks; if a check needs to be shared across HTTP layers, put it in a shared security/service method and have both layers call it.
+- `ApiApplication` mounts JAX-RS at `/api`. `MovieResource`, `ShowtimeResource`, `ReservationResource`, and `AuthResource` translate HTTP requests and responses and call `MovieService`, `ShowtimeService`, `BookingService`, or `AuthService`. They do not use `EntityManager` or implement booking/ownership rules.
+- The API resources convert service results to records in `com.movieticket.api.dto`; JPA entities are never serialized. `ApiExceptionMapper` translates service and JAX-RS failures to the JSON `{ "error": "...", "fields": {} }` shape and hides unexpected exception details.
+- `SecurityFilter.filterApiRequest()` recognizes URLs under `/api`. Movie, showtime, and seat GETs are public. Reservation creation and reservation reads require a session. Creation also requires the session role CUSTOMER; reservation reads then use `BookingService.findByConfirmationCode()`, which calls `BookingService.assertCanView()`. That service rule allows the owner or an ADMIN; a different customer receives 404.
+- API authentication uses the same HttpSession identity as the web app. `AuthResource.login()` authenticates with `AuthService`, invalidates any old session, creates a new session, calls `changeSessionId()`, stores the standard identity fields, and rotates the session CSRF token. The JSON response returns that token. Invalid credentials receive a generic 401.
+- Every state-changing API request except `POST /api/auth/login` requires the session token in `X-CSRF-Token`. The filter reads the existing session token and compares it in constant time. API access and CSRF failures return JSON 401/403 rather than redirecting to a web login or error page. Web form CSRF continues to use `_csrf`.
+- `BookingService.reserveSeats()` remains the single reservation transaction and throws the same rollback-marked `SeatAlreadyTakenException` used by the web flow. `ApiExceptionMapper` maps it to 409; validation is 400, missing showtimes/reservations and hidden ownership failures are 404, and unexpected failures are generic 500.
+- Windows request examples live in `requests/milestone-9-api.ps1`. The script uses `curl.exe`, separate cookie jars, and the returned CSRF tokens to demonstrate a successful booking, a duplicate-seat 409, and another customer's ownership-hiding 404. Run it with a showtime ID, a free seat ID, and credentials for a second customer.
 
 ## Scope note
 

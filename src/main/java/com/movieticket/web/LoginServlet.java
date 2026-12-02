@@ -26,7 +26,10 @@ public class LoginServlet extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         request.setAttribute("returnTo", safeReturnPath(request, request.getParameter("returnTo")));
-        if ("1".equals(request.getParameter("registered"))) {
+        if ("booking".equals(request.getParameter("reason"))) {
+            request.setAttribute("loginReason", "booking");
+            request.setAttribute("notice", "Please sign in to complete your reservation. Your screening and available seat selections will be restored.");
+        } else if ("1".equals(request.getParameter("registered"))) {
             request.setAttribute("notice", "Your account is ready. Please log in.");
         }
         request.getRequestDispatcher("/WEB-INF/views/login.jsp").forward(request, response);
@@ -38,6 +41,7 @@ public class LoginServlet extends HttpServlet {
         String username = request.getParameter("username");
         String password = request.getParameter("password");
         String returnTo = safeReturnPath(request, request.getParameter("returnTo"));
+        String loginReason = "booking".equals(request.getParameter("reason")) ? "booking" : null;
         Map<String, String> errors = new LinkedHashMap<>();
         if (username == null || username.isBlank()) {
             errors.put("username", "Enter your username.");
@@ -46,14 +50,14 @@ public class LoginServlet extends HttpServlet {
             errors.put("password", "Enter your password.");
         }
         if (!errors.isEmpty()) {
-            showForm(request, response, username, returnTo, errors);
+            showForm(request, response, username, returnTo, loginReason, errors);
             return;
         }
 
         Optional<AuthenticatedUser> authenticated = authService.authenticate(username, password);
         if (authenticated.isEmpty()) {
             errors.put("password", "Username or password is incorrect.");
-            showForm(request, response, username, returnTo, errors);
+            showForm(request, response, username, returnTo, loginReason, errors);
             return;
         }
 
@@ -67,16 +71,22 @@ public class LoginServlet extends HttpServlet {
         SecuritySupport.rotateCsrfToken(session);
 
         String destination = returnTo == null
-                ? request.getContextPath() + "/showtimes"
+                ? request.getContextPath() + (user.role() == com.movieticket.entity.Role.ADMIN
+                        ? "/admin" : "/showtimes")
                 : returnTo;
         response.sendRedirect(response.encodeRedirectURL(destination));
     }
 
     private void showForm(HttpServletRequest request, HttpServletResponse response,
-                          String username, String returnTo, Map<String, String> errors)
+                          String username, String returnTo, String loginReason,
+                          Map<String, String> errors)
             throws ServletException, IOException {
         request.setAttribute("usernameValue", username == null ? "" : username.trim());
         request.setAttribute("returnTo", returnTo);
+        request.setAttribute("loginReason", loginReason);
+        if ("booking".equals(loginReason)) {
+            request.setAttribute("notice", "Please sign in to complete your reservation. Your screening and available seat selections will be restored.");
+        }
         request.setAttribute("errors", errors);
         request.getRequestDispatcher("/WEB-INF/views/login.jsp").forward(request, response);
     }

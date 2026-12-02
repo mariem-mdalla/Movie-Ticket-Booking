@@ -35,5 +35,9 @@ build/
 ### VS Code ###
 .vscode/
 
+### Local API test credentials and session cookies ###
+admin.json
+admin-cookie.txt
+
 ### Mac OS ###
 .DS_Store

@@ -41,11 +41,18 @@ public class ShowtimeService {
     private MovieRepository movieRepository;
 
     public List<ShowtimeView> listShowtimes(LocalDate date) {
+        return listShowtimes(date, null);
+    }
+
+    public List<ShowtimeView> listShowtimes(LocalDate date, Long movieId) {
         LocalDate selectedDate = date == null ? LocalDate.now() : date;
         LocalDateTime start = selectedDate.atStartOfDay();
         LocalDateTime end = selectedDate.plusDays(1).atStartOfDay();
 
-        return showtimeRepository.findBetween(start, end).stream()
+        List<Showtime> showtimes = movieId == null
+                ? showtimeRepository.findBetween(start, end)
+                : showtimeRepository.findBetweenForMovie(start, end, movieId);
+        return showtimes.stream()
                 .map(this::toShowtimeView)
                 .toList();
     }
@@ -135,6 +142,10 @@ public class ShowtimeService {
         return new ShowtimeView(
                 showtime.getId(),
                 showtime.getMovie().getTitle(),
+                showtime.getMovie().getDescription(),
+                showtime.getMovie().getDurationMinutes(),
+                showtime.getMovie().getRating(),
+                showtime.getMovie().getPosterUrl(),
                 showtime.getAuditorium().getName(),
                 showtime.getStartTime(),
                 showtime.calculateEndTime(),

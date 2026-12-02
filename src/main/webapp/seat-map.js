@@ -10,6 +10,15 @@ document.addEventListener("DOMContentLoaded", () => {
     const confirmButton = document.getElementById("confirm-booking");
     const messageElement = document.getElementById("seat-update-message");
     const unitPrice = Number(form.dataset.price);
+    const restoredSeatIds = new Set((form.dataset.restoredSeatIds || "")
+        .split(",")
+        .filter(Boolean));
+
+    seatInputs.forEach((input) => {
+        if (!input.disabled && restoredSeatIds.has(input.value)) {
+            input.checked = true;
+        }
+    });
 
     function updateSummary() {
         const selectedInputs = seatInputs.filter((input) => input.checked && !input.disabled);

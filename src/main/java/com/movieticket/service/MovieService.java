@@ -6,6 +6,7 @@ import jakarta.ejb.Stateless;
 import jakarta.inject.Inject;
 
 import java.util.List;
+import java.util.Optional;
 
 @Stateless
 public class MovieService {
@@ -15,6 +16,10 @@ public class MovieService {
 
     public List<Movie> listMovies() {
         return movieRepository.findAll();
+    }
+
+    public Optional<Movie> findMovie(Long movieId) {
+        return movieRepository.findById(movieId);
     }
 
     public void seedSampleMoviesIfEmpty() {

@@ -5,8 +5,9 @@ The campus cinema sells tickets at the door and popular shows sell out fast.
 The main risk is two people booking the same seat for the same screening.
 The system lets people see which seats are free, reserve them online, and
 guarantees a seat is never given to two people for the same screening.
-Every film, room and time is recorded. This version does not detect two
-showtimes overlapping in the same room; the admin is responsible for that.
+Every film, room and time is recorded. Showtimes in the same room are checked
+when an admin creates them: films cannot overlap, and the room needs at least
+20 minutes between screenings.
 
 ## 2. Users and roles
 - **CUSTOMER:** students, couples, families. Every new sign-up is a CUSTOMER.
@@ -79,5 +80,7 @@ as its reservation's showtime, and its seat must belong to the showtime's room.
    REST paths, tested with two customers and one admin.
 
 ## 8. Out of scope
-Real payment, holding seats while paying, cancelling a reservation,
-automatic detection of overlapping showtimes, and a separate staff role.
+Real payment, holding seats while paying, cancelling a reservation, and a
+separate staff role. Showtimes in one room must not overlap, and there must be
+at least 20 minutes between the end of one film and the start of the next;
+the admin showtime flow enforces this rule.

@@ -46,25 +46,25 @@ public class BookingService {
     @TransactionAttribute(TransactionAttributeType.REQUIRED)
     public String reserveSeats(Long showtimeId, List<Long> seatIds, Long userId) {
         if (showtimeId == null || showtimeId < 1) {
-            throw new IllegalArgumentException("Choose a valid showtime.");
+            throw new BookingValidationException("Choose a valid showtime.");
         }
         if (seatIds == null || seatIds.isEmpty() || seatIds.size() > 6) {
-            throw new IllegalArgumentException("Choose between 1 and 6 seats.");
+            throw new BookingValidationException("Choose between 1 and 6 seats.");
         }
         if (seatIds.stream().anyMatch(id -> id == null || id < 1)
                 || new HashSet<>(seatIds).size() != seatIds.size()) {
-            throw new IllegalArgumentException("The selected seat list is invalid.");
+            throw new BookingValidationException("The selected seat list is invalid.");
         }
 
         Showtime showtime = showtimeRepository.findWithMovieAndAuditorium(showtimeId)
-                .orElseThrow(() -> new IllegalArgumentException("That showtime could not be found."));
+                .orElseThrow(ShowtimeNotFoundException::new);
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("The logged-in account is unavailable."));
+                .orElseThrow(() -> new BookingValidationException("The logged-in account is unavailable."));
         List<Seat> seats = seatRepository.findByIdsAndAuditoriumId(
                 seatIds, showtime.getAuditorium().getId()
         );
         if (seats.size() != seatIds.size()) {
-            throw new IllegalArgumentException("One or more selected seats do not belong to this room.");
+            throw new BookingValidationException("One or more selected seats do not belong to this room.");
         }
 
         List<Long> takenSeatIds = reservationSeatRepository.findTakenSeatIds(showtimeId);
@@ -151,14 +151,21 @@ public class BookingService {
                 .sorted(Comparator.naturalOrder())
                 .toList();
         Showtime showtime = reservation.getShowtime();
+        java.math.BigDecimal pricePerSeat = reservation.getReservationSeats().stream()
+                .map(ReservationSeat::getPriceAtBooking)
+                .findFirst()
+                .orElse(java.math.BigDecimal.ZERO);
         return new ReservationView(
                 reservation.getConfirmationCode(),
                 showtime.getMovie().getTitle(),
+                showtime.getMovie().getPosterUrl(),
+                showtime.getMovie().getDurationMinutes(),
                 showtime.getAuditorium().getName(),
                 showtime.getStartTime(),
                 showtime.calculateEndTime(),
                 seatLabels,
                 reservation.getTotalPrice(),
+                pricePerSeat,
                 reservation.getStatus()
         );
     }

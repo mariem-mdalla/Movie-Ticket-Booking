@@ -15,6 +15,8 @@ public final class SecuritySupport {
     public static final String ROLE = "authRole";
     public static final String CSRF_TOKEN = "csrfToken";
     public static final String CSRF_PARAMETER = "_csrf";
+    public static final String PENDING_BOOKING_SHOWTIME_ID = "pendingBookingShowtimeId";
+    public static final String PENDING_BOOKING_SEAT_IDS = "pendingBookingSeatIds";
 
     private SecuritySupport() {
     }

@@ -3,6 +3,7 @@ package com.movieticket.repository;
 import com.movieticket.entity.Auditorium;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
 import jakarta.persistence.PersistenceContext;
 
 import java.util.List;
@@ -27,5 +28,9 @@ public class AuditoriumRepository {
 
     public Optional<Auditorium> findById(Long id) {
         return Optional.ofNullable(entityManager.find(Auditorium.class, id));
+    }
+
+    public Optional<Auditorium> findByIdForUpdate(Long id) {
+        return Optional.ofNullable(entityManager.find(Auditorium.class, id, LockModeType.PESSIMISTIC_WRITE));
     }
 }

@@ -5,40 +5,49 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Choose Seats | Movie Ticket Booking</title>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/site.css">
+    <title>Select seats | CINÉMA</title>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/site.css?v=cinema-flow-5">
 </head>
 <body>
     <%@ include file="fragments/header.jspf" %>
-    <main class="page-shell seat-map-page">
-        <h1>Choose your seats</h1>
-        <section class="card seat-map-card">
-            <div>
-                <h2><c:out value="${seatMap.showtime.movieTitle}" /></h2>
-                <p><c:out value="${seatMap.showtime.displayDate}" /> · <c:out value="${seatMap.showtime.displayStartTime}" />–<c:out value="${seatMap.showtime.displayEndTime}" /> · <c:out value="${seatMap.showtime.auditoriumName}" /></p>
-                <p>Price per seat: <c:out value="${seatMap.showtime.price}" /></p>
+    <main class="page-shell seat-page">
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+            <a href="${pageContext.request.contextPath}/showtimes">Programme</a>
+            <span aria-hidden="true">/</span>
+            <span>Select seats</span>
+        </nav>
+
+        <section class="seat-screening card" aria-label="Selected screening">
+            <div class="seat-screening__title">
+                <p class="eyebrow">SELECTED SCREENING</p>
+                <h1><c:out value="${seatMap.showtime.movieTitle}" /></h1>
             </div>
+            <dl class="screening-details">
+                <div><dt>Date</dt><dd><c:out value="${seatMap.showtime.displayDate}" /></dd></div>
+                <div><dt>Start – end</dt><dd><c:out value="${seatMap.showtime.displayStartTime}" /> – <c:out value="${seatMap.showtime.displayEndTime}" /></dd></div>
+                <div><dt>Room</dt><dd><c:out value="${seatMap.showtime.auditoriumName}" /></dd></div>
+                <div><dt>Price / seat</dt><dd><c:out value="${seatMap.showtime.price}" /> TND</dd></div>
+            </dl>
+            <a class="text-link" href="${pageContext.request.contextPath}/showtimes">Change screening</a>
+        </section>
 
-            <c:if test="${not empty param.message}">
-                <p id="seat-update-message" class="error-message" role="alert"><c:out value="${param.message}" /></p>
-            </c:if>
-            <c:if test="${empty param.message}">
-                <p id="seat-update-message" class="error-message" role="alert"></p>
-            </c:if>
+        <c:if test="${not empty param.message}">
+            <p id="seat-update-message" class="seat-alert" role="alert"><c:out value="${param.message}" /></p>
+        </c:if>
+        <c:if test="${empty param.message}">
+            <p id="seat-update-message" class="seat-alert" role="alert"></p>
+        </c:if>
 
-            <div class="seat-legend" aria-label="Seat key">
-                <span><i class="legend-swatch legend-free"></i>Free</span>
-                <span><i class="legend-swatch legend-selected"></i>Selected</span>
-                <span><i class="legend-swatch legend-taken"></i>Taken</span>
-            </div>
-            <div class="screen-bar">Screen</div>
+        <form id="booking-form" class="seat-layout" method="post" action="${pageContext.request.contextPath}/book"
+              data-price="${seatMap.showtime.price}"
+              data-restored-seat-ids="${restoredSeatIds}"
+              data-status-url="${pageContext.request.contextPath}/showtimes/seats/status?id=${seatMap.showtime.id}">
+            <input type="hidden" name="showtimeId" value="${seatMap.showtime.id}">
+            <input type="hidden" name="_csrf" value="${csrfToken}">
 
-            <form id="booking-form" method="post" action="${pageContext.request.contextPath}/book"
-                  data-price="${seatMap.showtime.price}"
-                  data-status-url="${pageContext.request.contextPath}/showtimes/seats/status?id=${seatMap.showtime.id}">
-                <input type="hidden" name="showtimeId" value="${seatMap.showtime.id}">
-                <input type="hidden" name="_csrf" value="${csrfToken}">
-                <p class="page-intro">Choose up to 6 seats. Gray seats are already taken.</p>
+            <section class="seat-map-panel card" aria-label="Choose seats">
+                <p class="screen-bar">Screen</p>
+                <p class="seat-map-instruction">Choose up to 6 seats. Gray seats are already taken.</p>
                 <div class="seat-map-grid">
                     <c:forEach var="row" items="${seatMap.rows}">
                         <section class="seat-row" aria-label="Row ${row.label}">
@@ -54,19 +63,26 @@
                         </section>
                     </c:forEach>
                 </div>
+                <div class="seat-legend" aria-label="Seat key">
+                    <span><i class="legend-swatch legend-free"></i>Free</span>
+                    <span><i class="legend-swatch legend-selected"></i>Selected</span>
+                    <span><i class="legend-swatch legend-taken"></i>Taken</span>
+                </div>
+            </section>
 
-                <section id="booking-summary" class="card booking-summary" aria-live="polite">
-                    <h2>Reservation summary</h2>
-                    <p>Selected seats: <span id="selected-seats">None</span></p>
-                    <p>Total: <span id="booking-total" class="booking-total">0.00</span></p>
-                    <button id="confirm-booking" type="submit">Confirm reservation</button>
-                </section>
-            </form>
-            <noscript><p>JavaScript is off. You can still select seats and submit; the server will check your selection.</p></noscript>
-            <a href="${pageContext.request.contextPath}/showtimes">Back to showtimes</a>
-        </section>
+            <aside id="booking-summary" class="booking-summary card" aria-live="polite">
+                <p class="eyebrow">BOOKING SUMMARY</p>
+                <h2>Your seats</h2>
+                <p id="selected-seats" class="summary-seats">None</p>
+                <div class="summary-total"><span>Total</span><strong><span id="booking-total">0.00</span> TND</strong></div>
+                <button id="confirm-booking" class="button--wide" type="submit" disabled>Confirm reservation</button>
+                <p class="summary-note">Select at least one seat to continue.</p>
+            </aside>
+        </form>
+
+        <noscript><p class="notice-message">JavaScript is off. You can still select seats and submit; the server will check your selection.</p></noscript>
     </main>
     <%@ include file="fragments/footer.jspf" %>
-    <script src="${pageContext.request.contextPath}/seat-map.js?v=milestone6b" defer></script>
+    <script src="${pageContext.request.contextPath}/seat-map.js?v=seat-flow-2" defer></script>
 </body>
 </html>

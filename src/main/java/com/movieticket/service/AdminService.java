@@ -19,6 +19,7 @@ import jakarta.inject.Inject;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -27,6 +28,9 @@ import java.util.Optional;
 public class AdminService {
     public static final BigDecimal MIN_TICKET_PRICE = new BigDecimal("0.01");
     public static final BigDecimal MAX_TICKET_PRICE = new BigDecimal("100.00");
+    public static final int MIN_SHOWTIME_TURNAROUND_MINUTES = 20;
+    private static final DateTimeFormatter SCREENING_TIME_FORMAT =
+            DateTimeFormatter.ofPattern("EEE d MMM HH:mm", java.util.Locale.ENGLISH);
     @Inject private UserRepository userRepository;
     @Inject private MovieRepository movieRepository;
     @Inject private AuditoriumRepository auditoriumRepository;
@@ -72,19 +76,34 @@ public class AdminService {
         requireAdmin(actingUserId);
         Movie movie = movieRepository.findById(movieId)
                 .orElseThrow(() -> new java.util.NoSuchElementException("Movie not found."));
-        Auditorium auditorium = auditoriumRepository.findById(auditoriumId)
+        Auditorium auditorium = auditoriumRepository.findByIdForUpdate(auditoriumId)
                 .orElseThrow(() -> new java.util.NoSuchElementException("Room not found."));
         if (startTime == null || price == null || price.compareTo(MIN_TICKET_PRICE) < 0
                 || price.compareTo(MAX_TICKET_PRICE) > 0
                 || price.stripTrailingZeros().scale() > 2) {
             throw new IllegalArgumentException("Enter a valid start time and a price from 0.01 to 100.00 per seat.");
         }
+        LocalDateTime candidateEnd = startTime.plusMinutes(movie.getDurationMinutes());
+        LocalDateTime candidateEndWithTurnaround = candidateEnd.plusMinutes(MIN_SHOWTIME_TURNAROUND_MINUTES);
+        for (Showtime existing : showtimeRepository.findByAuditoriumId(auditoriumId)) {
+            LocalDateTime existingStart = existing.getStartTime();
+            LocalDateTime existingEnd = existing.calculateEndTime();
+            LocalDateTime existingEndWithTurnaround =
+                    existingEnd.plusMinutes(MIN_SHOWTIME_TURNAROUND_MINUTES);
+            if (startTime.isBefore(existingEndWithTurnaround)
+                    && existingStart.isBefore(candidateEndWithTurnaround)) {
+                throw new IllegalArgumentException("" + auditorium.getName()
+                        + " already has a screening from " + existingStart.format(SCREENING_TIME_FORMAT)
+                        + " to " + existingEnd.format(SCREENING_TIME_FORMAT)
+                        + ". Keep at least " + MIN_SHOWTIME_TURNAROUND_MINUTES
+                        + " minutes clear between screenings.");
+            }
+        }
         Showtime showtime = new Showtime();
         showtime.setMovie(movie);
         showtime.setAuditorium(auditorium);
         showtime.setStartTime(startTime);
         showtime.setPrice(price);
-        // Overlap detection is intentionally out of scope in docs/design-note.md.
         showtimeRepository.save(showtime);
     }
 

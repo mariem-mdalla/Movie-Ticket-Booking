@@ -1,5 +1,6 @@
 package com.movieticket.web;
 
+import com.movieticket.security.SecuritySupport;
 import com.movieticket.service.ShowtimeService;
 import com.movieticket.service.view.SeatMapView;
 import jakarta.inject.Inject;
@@ -10,7 +11,10 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 @WebServlet("/showtimes/seats")
 public class SeatMapServlet extends HttpServlet {
@@ -48,7 +52,30 @@ public class SeatMapServlet extends HttpServlet {
         }
 
         request.setAttribute("seatMap", seatMap.get());
+        restorePendingBooking(request, id, seatMap.get());
         request.getRequestDispatcher("/WEB-INF/views/seats.jsp").forward(request, response);
+    }
+
+    private void restorePendingBooking(HttpServletRequest request, long showtimeId,
+                                       SeatMapView seatMap) {
+        var session = request.getSession(false);
+        if (session == null) return;
+        Object pendingShowtime = session.getAttribute(SecuritySupport.PENDING_BOOKING_SHOWTIME_ID);
+        if (!(pendingShowtime instanceof Long pendingId) || pendingId != showtimeId) return;
+
+        Object pendingSeats = session.getAttribute(SecuritySupport.PENDING_BOOKING_SEAT_IDS);
+        Set<Long> requested = pendingSeats instanceof List<?> list
+                ? list.stream().filter(Long.class::isInstance).map(Long.class::cast)
+                        .collect(java.util.stream.Collectors.toSet())
+                : Set.of();
+        Set<Long> available = new HashSet<>();
+        seatMap.getRows().forEach(row -> row.getSeats().forEach(seat -> {
+            if (!seat.isTaken() && requested.contains(seat.getId())) available.add(seat.getId());
+        }));
+        request.setAttribute("restoredSeatIds", String.join(",",
+                available.stream().map(String::valueOf).toList()));
+        session.removeAttribute(SecuritySupport.PENDING_BOOKING_SHOWTIME_ID);
+        session.removeAttribute(SecuritySupport.PENDING_BOOKING_SEAT_IDS);
     }
 
     private void showError(HttpServletRequest request, HttpServletResponse response,

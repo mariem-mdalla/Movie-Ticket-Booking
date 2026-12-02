@@ -29,6 +29,22 @@ public class ShowtimeRepository {
                 .getResultList();
     }
 
+    public List<Showtime> findBetweenForMovie(LocalDateTime start, LocalDateTime end, Long movieId) {
+        return entityManager.createQuery(
+                        "SELECT showtime FROM Showtime showtime " +
+                                "JOIN FETCH showtime.movie " +
+                                "JOIN FETCH showtime.auditorium " +
+                                "WHERE showtime.startTime >= :start AND showtime.startTime < :end " +
+                                "AND showtime.movie.id = :movieId " +
+                                "ORDER BY showtime.startTime ASC, showtime.auditorium.name ASC",
+                        Showtime.class
+                )
+                .setParameter("start", start)
+                .setParameter("end", end)
+                .setParameter("movieId", movieId)
+                .getResultList();
+    }
+
     public Optional<Showtime> findWithMovieAndAuditorium(Long id) {
         return entityManager.createQuery(
                         "SELECT showtime FROM Showtime showtime " +
@@ -44,6 +60,19 @@ public class ShowtimeRepository {
 
     public List<Showtime> findAll() {
         return entityManager.createQuery("SELECT showtime FROM Showtime showtime", Showtime.class)
+                .getResultList();
+    }
+
+    public List<Showtime> findByAuditoriumId(Long auditoriumId) {
+        return entityManager.createQuery(
+                        "SELECT showtime FROM Showtime showtime " +
+                                "JOIN FETCH showtime.movie " +
+                                "JOIN FETCH showtime.auditorium " +
+                                "WHERE showtime.auditorium.id = :auditoriumId " +
+                                "ORDER BY showtime.startTime ASC",
+                        Showtime.class
+                )
+                .setParameter("auditoriumId", auditoriumId)
                 .getResultList();
     }
 
