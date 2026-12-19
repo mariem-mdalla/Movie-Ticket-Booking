@@ -40,6 +40,17 @@ mvn clean package
 
 The WAR is written to `target/MovieTicketBooking-1.0-SNAPSHOT.war`.
 
+## Automated tests
+
+Run `.\mvnw.cmd test` (or `mvn test` with Maven installed) using Java 21.
+The tests run in the JVM with an in-memory H2 database and do not require WildFly.
+
+- `BookingServiceTest` protects seat validation and reservation ownership rules.
+- `AdminServiceTest` protects administrator access and check-in transitions.
+- `ReservationRepositoryTest` protects the parameterized reservation lookup against a real database.
+- `ConcurrentBookingTest` protects the one-seat-per-showtime rule under concurrent transactions.
+- `ReservationResourceTest` protects booking responses, API access checks, and error status mapping.
+
 ## Manual deployment outside IntelliJ
 
 The server is expected at `C:\servers\wildfly-41.0.1.Final`. Open a terminal and start it:

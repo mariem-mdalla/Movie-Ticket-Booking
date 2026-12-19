@@ -1,5 +1,11 @@
 # AI Usage Log
 
+## Milestone 10
+
+AI wrote the JUnit and Mockito service tests, H2 repository and concurrent booking tests, REST resource and filter tests, test persistence configuration, Maven test dependencies and README test descriptions. AI ran both `mvn test` and the Maven wrapper with Java 21. Both final runs passed 11 tests with no failures, errors or skips. AI added the Mockito startup agent and test JSON providers after the first attempts exposed environment and provider errors. No production behavior was changed. No Git commands were run.
+
+What I can explain: *(User to fill in.)*
+
 AI assistance was used while building this project. This log records the assistance for academic transparency; review the source and make sure you can explain every submitted line yourself.
 
 | Date | Task and prompt summary | AI assistance provided | What I changed or verified | What I learned |
