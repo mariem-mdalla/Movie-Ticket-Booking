@@ -50,6 +50,7 @@ $customerLogin = Invoke-CinemaApi POST "$BaseUrl/api/auth/login" $customerCookie
     (@{ username = 'demo-customer'; password = 'Customer123!' } | ConvertTo-Json -Compress)
 Assert-Status $customerLogin 200 'Customer login'
 $customerCsrf = $customerLogin.Json.csrfToken
+$customerToken = $customerLogin.Json.accessToken
 
 $movies = Invoke-CinemaApi GET "$BaseUrl/api/movies" $customerCookies `
     (Join-Path $scratch 'movies.json')
@@ -66,7 +67,8 @@ if ($selectedSeat.Count -eq 0) { throw "Seat $SeatId is not in showtime $Showtim
 if ($selectedSeat[0].taken) { throw "Seat $SeatId is already taken. Choose a free seat ID and rerun." }
 
 $bookingBody = @{ showtimeId = $ShowtimeId; seatIds = @($SeatId) } | ConvertTo-Json -Compress
-$customerHeaders = @('Content-Type: application/json', "X-CSRF-Token: $customerCsrf")
+$customerHeaders = @('Content-Type: application/json', "X-CSRF-Token: $customerCsrf",
+    "Authorization: Bearer $customerToken")
 $booking = Invoke-CinemaApi POST "$BaseUrl/api/reservations" $customerCookies `
     (Join-Path $scratch 'reservation.json') $customerHeaders $bookingBody
 Assert-Status $booking 201 'Book selected seat'
@@ -82,8 +84,9 @@ $otherLogin = Invoke-CinemaApi POST "$BaseUrl/api/auth/login" $otherCookies `
     (@{ username = $OtherCustomerUsername; password = $OtherCustomerPassword } | ConvertTo-Json -Compress)
 Assert-Status $otherLogin 200 'Second customer login'
 $otherCsrf = $otherLogin.Json.csrfToken
+$otherToken = $otherLogin.Json.accessToken
 $otherRead = Invoke-CinemaApi GET "$BaseUrl/api/reservations/$reservationCode" $otherCookies `
-    (Join-Path $scratch 'other-read.json') @("X-CSRF-Token: $otherCsrf")
+    (Join-Path $scratch 'other-read.json') @("X-CSRF-Token: $otherCsrf", "Authorization: Bearer $otherToken")
 Assert-Status $otherRead 404 'Second customer reads the reservation'
 
 Write-Host "Responses and cookie jars are in $scratch"

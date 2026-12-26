@@ -1,5 +1,17 @@
 # AI Usage Log
 
+## Milestone 11
+
+AI wrote the production Maven profile, PostgreSQL schema and setup guide, seed settings, cookie configuration, README and production checklist. AI compared the SQL with Hibernate's PostgreSQL dialect export. Live PostgreSQL and HTTPS verification remain for the user because neither was available in the local environment. No booking logic was changed and no Git commands were run.
+
+The production profile clean package succeeded with 11 passing tests. AI inspected the packaged persistence settings.
+
+## API JWT and current handoff
+
+AI added API-only JWT support while preserving browser sessions, added JWT service and filter tests, documented the environment secret and Supabase setup, and updated the API and learning logs. AI ran `mvnw.cmd -B -ntp -Pproduction clean package`: 14 tests passed with 0 failures, 0 errors and 0 skipped, and the production WAR packaged successfully. AI did not connect to Supabase or deploy this JWT update to WildFly. French translation and the remaining page/design work are still on the project TODO list. The user's self-reflection lines remain blank for the user to complete after review.
+
+What I can explain: *(User to fill in.)*
+
 ## Milestone 10
 
 AI wrote the JUnit and Mockito service tests, H2 repository and concurrent booking tests, REST resource and filter tests, test persistence configuration, Maven test dependencies and README test descriptions. AI ran both `mvn test` and the Maven wrapper with Java 21. Both final runs passed 11 tests with no failures, errors or skips. AI added the Mockito startup agent and test JSON providers after the first attempts exposed environment and provider errors. No production behavior was changed. No Git commands were run.

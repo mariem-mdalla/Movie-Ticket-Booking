@@ -15,7 +15,7 @@ import java.util.List;
 @ApplicationScoped
 public class ReservationRepository {
 
-    @PersistenceContext(unitName = "MovieTicketBookingDevPU")
+    @PersistenceContext(unitName = "MovieTicketBookingPU")
     private EntityManager entityManager;
 
     public void save(Reservation reservation) {

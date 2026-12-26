@@ -1,6 +1,6 @@
 # JSON REST API
 
-The JAX-RS application is mounted at `/api`. Responses and request bodies use JSON. Date and time values are ISO local values (`YYYY-MM-DD` and `YYYY-MM-DDTHH:mm:ss`); no timezone conversion is performed. Reservation and authentication endpoints use the same HttpSession cookie as the web pages.
+The JAX-RS application is mounted at `/api`. Responses and request bodies use JSON. Date and time values are ISO local values (`YYYY-MM-DD` and `YYYY-MM-DDTHH:mm:ss`); no timezone conversion is performed. API login issues a signed JWT for REST calls. The existing HttpSession cookie remains supported for compatibility, and browser pages continue using sessions.
 
 Error responses use this shape:
 
@@ -36,42 +36,42 @@ Error responses use this shape:
 
 ### `POST /api/reservations`
 
-- **Authentication:** signed-in CUSTOMER.
-- **CSRF:** required in `X-CSRF-Token`, using the token returned by API login.
+- **Authentication:** a valid Bearer JWT or signed-in CUSTOMER session.
+- **CSRF:** Bearer requests do not need a CSRF token. Session requests require `X-CSRF-Token`.
 - **Request body:** `{"showtimeId":123,"seatIds":[45,46]}`. BookingService validates that one to six distinct valid seats belong to the selected showtime's room.
 - **201:** reservation DTO (`confirmationCode`, `movieTitle`, `posterUrl`, `auditoriumName`, ISO `startTime` and `endTime`, `seats`, `seatCount`, `pricePerSeat`, `totalPrice`, `status`) and a `Location` header pointing to `/api/reservations/{confirmationCode}`.
-- **Errors:** `400` invalid/missing input or seats outside the room; `401` no signed-in session; `403` wrong role or missing/invalid CSRF token; `404` unknown showtime; `409` a requested seat was already taken. `SeatAlreadyTakenException` is the same rollback-marked exception used by the web booking flow. `500` for an unexpected server error.
+- **Errors:** `400` invalid/missing input or seats outside the room; `401` no session or valid JWT; `403` wrong role or missing/invalid session CSRF token; `404` unknown showtime; `409` a requested seat was already taken. `SeatAlreadyTakenException` is the same rollback-marked exception used by the web booking flow. `500` for an unexpected server error.
 
 ### `GET /api/reservations/{code}`
 
-- **Authentication:** signed-in user.
+- **Authentication:** valid Bearer JWT or signed-in session.
 - **Request body:** none.
 - **200:** reservation DTO as described above when the caller owns it or has ADMIN role.
-- **Errors:** `401` no signed-in session; `404` unknown code or a reservation belonging to another customer (same privacy behavior as the web page); `500` for an unexpected server error.
+- **Errors:** `401` no session or valid JWT; `404` unknown code or a reservation belonging to another customer (same privacy behavior as the web page); `500` for an unexpected server error.
 
 ### `POST /api/auth/login`
 
 - **Authentication:** none.
 - **CSRF:** this is the only exempt state-changing API endpoint.
 - **Request body:** `{"username":"demo-customer","password":"Customer123!"}`.
-- **200:** `{"username":"demo-customer","role":"CUSTOMER","csrfToken":"..."}`. The endpoint invalidates an existing session, creates a fresh one, changes its ID, and rotates the CSRF token.
+- **200:** `{"username":"demo-customer","role":"CUSTOMER","csrfToken":"...","accessToken":"...","tokenType":"Bearer","expiresInSeconds":900}`. The endpoint creates a fresh session, changes its ID, rotates the CSRF token, and issues a signed JWT valid for 15 minutes.
 - **Errors:** `400` malformed JSON; `401` wrong credentials, with the generic message “Username or password is incorrect.”; `500` for an unexpected server error.
 
 ### `POST /api/auth/logout`
 
-- **Authentication:** none required; calling logout without an active session is safe when the request has a valid session CSRF token.
-- **CSRF:** required in `X-CSRF-Token`.
+- **Authentication:** a valid Bearer JWT or session.
+- **CSRF:** session requests require `X-CSRF-Token`. Bearer requests do not need CSRF.
 - **Request body:** none.
-- **204:** session invalidated.
+- **204:** session invalidated and any supplied Bearer token is revoked for the lifetime of this application process.
 - **Errors:** `403` missing/invalid CSRF token; `500` for an unexpected server error.
 
 ## Windows request walkthrough
 
-Run `requests/milestone-9-api.ps1` in PowerShell after deploying the WAR. Supply a showtime ID, an available seat ID, and credentials for a second CUSTOMER account. The script uses `curl.exe`, separate cookie jars, and each login's CSRF token. It prints the real confirmation code after a `201` booking, then expects the same-seat retry to return `409` and the second customer reading the reservation to return `404`.
+Run `requests/milestone-9-api.ps1` in PowerShell after deploying the WAR. Supply a showtime ID, an available seat ID, and credentials for a second CUSTOMER account. The script uses `curl.exe`, separate cookie jars and each login's Bearer token. It prints the real confirmation code after a `201` booking, then expects the same-seat retry to return `409` and the second customer reading the reservation to return `404`.
 
 The following commands show the basic login and CSRF pattern. Replace IDs and URL for your server:
 
 ```powershell
 curl.exe -i -c customer.cookies -H "Content-Type: application/json" -d '{"username":"demo-customer","password":"Customer123!"}' http://localhost:8080/MovieTicketBooking-1.0-SNAPSHOT/api/auth/login
-curl.exe -i -b customer.cookies -H "X-CSRF-Token: TOKEN_FROM_LOGIN" -H "Content-Type: application/json" -d '{"showtimeId":123,"seatIds":[45]}' http://localhost:8080/MovieTicketBooking-1.0-SNAPSHOT/api/reservations
+curl.exe -i -b customer.cookies -H "Authorization: Bearer TOKEN_FROM_LOGIN" -H "Content-Type: application/json" -d '{"showtimeId":123,"seatIds":[45]}' http://localhost:8080/MovieTicketBooking-1.0-SNAPSHOT/api/reservations
 ```

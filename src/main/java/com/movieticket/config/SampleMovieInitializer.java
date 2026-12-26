@@ -19,6 +19,7 @@ public class SampleMovieInitializer {
 
     @PostConstruct
     public void initialize() {
+        if (!SeedSettings.samplesEnabled()) return;
         movieService.seedSampleMoviesIfEmpty();
         showtimeService.seedShowtimesIfEmpty();
     }

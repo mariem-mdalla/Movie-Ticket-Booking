@@ -3,8 +3,8 @@
              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
              xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence https://jakarta.ee/xml/ns/persistence/persistence_3_2.xsd"
              version="3.2">
-    <persistence-unit name="MovieTicketBookingDevPU" transaction-type="JTA">
-        <jta-data-source>java:jboss/datasources/ExampleDS</jta-data-source>
+    <persistence-unit name="MovieTicketBookingPU" transaction-type="JTA">
+        <jta-data-source>@cinema.datasource@</jta-data-source>
 
         <class>com.movieticket.entity.User</class>
         <class>com.movieticket.entity.Movie</class>
@@ -16,9 +16,8 @@
         <exclude-unlisted-classes>true</exclude-unlisted-classes>
 
         <properties>
-            <property name="jakarta.persistence.schema-generation.database.action" value="create"/>
-            <property name="hibernate.show_sql" value="true"/>
-            <property name="hibernate.format_sql" value="true"/>
+            <property name="hibernate.hbm2ddl.auto" value="@cinema.schema.action@"/>
+            <property name="hibernate.show_sql" value="@cinema.sql.log@"/>
         </properties>
     </persistence-unit>
 </persistence>

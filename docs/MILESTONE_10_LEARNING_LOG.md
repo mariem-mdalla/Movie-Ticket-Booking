@@ -4,7 +4,7 @@ AI wrote the tests and test configuration. Review the files and use the space at
 
 ## Running
 
-Run `mvn test` with Java 21, or `.\mvnw.cmd test` on Windows. WildFly is not needed. Both commands completed with 11 tests, 0 failures, 0 errors and 0 skipped.
+Run `mvn test` with Java 21, or `.\mvnw.cmd test` on Windows. WildFly is not needed. The original Milestone 10 run completed with 11 tests, 0 failures, 0 errors and 0 skipped. The current run, including JWT service and filter coverage, completed with 14 tests, 0 failures, 0 errors and 0 skipped.
 
 ## How the tests work
 

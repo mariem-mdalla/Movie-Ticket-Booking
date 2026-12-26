@@ -10,7 +10,7 @@ import java.util.Optional;
 @ApplicationScoped
 public class UserRepository {
 
-    @PersistenceContext(unitName = "MovieTicketBookingDevPU")
+    @PersistenceContext(unitName = "MovieTicketBookingPU")
     private EntityManager entityManager;
 
     public Optional<User> findById(Long id) {

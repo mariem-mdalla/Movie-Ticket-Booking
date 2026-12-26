@@ -12,7 +12,7 @@ import java.util.Optional;
 @ApplicationScoped
 public class ShowtimeRepository {
 
-    @PersistenceContext(unitName = "MovieTicketBookingDevPU")
+    @PersistenceContext(unitName = "MovieTicketBookingPU")
     private EntityManager entityManager;
 
     public List<Showtime> findBetween(LocalDateTime start, LocalDateTime end) {

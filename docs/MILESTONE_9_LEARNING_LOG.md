@@ -1,6 +1,6 @@
 # Milestone 9: JSON REST API with JAX-RS
 
-AI wrote this milestone. Read the classes and run the API walkthrough before relying on it. Automated tests were not written or run, as requested.
+AI wrote this milestone. Read the classes and run the API walkthrough before relying on it. The REST resource test was added in Milestone 10. JWT unit coverage was added with the API JWT update.
 
 ## What each new class does
 
@@ -23,7 +23,9 @@ AI wrote this milestone. Read the classes and run the API walkthrough before rel
 
 API booking still goes through `BookingService.reserveSeats()`. Its rollback-marked `SeatAlreadyTakenException` is the same conflict used by the web booking endpoint and becomes HTTP 409. Reservation reads go through `BookingService.findByConfirmationCode()`, which calls `assertCanView`; a reservation belonging to another customer is presented as 404. JAX-RS resources do not add duplicate ownership checks or use `EntityManager`.
 
-API login invalidates any previous session, creates a new session, changes its ID, stores the standard user ID/username/role attributes, and rotates the CSRF token. Public GETs can use the same application session cookie; protected calls must include that cookie and the token returned by login.
+API login invalidates any previous session, creates a new session, changes its ID, stores the standard user ID/username/role attributes, rotates the CSRF token, and returns a signed 15-minute JWT. API requests may authenticate with a Bearer token. Browser pages still authenticate with the HttpSession cookie. Session-authenticated state-changing API calls need the CSRF header. Bearer-authenticated calls do not use cookies and do not need CSRF.
+
+`JwtService` signs and verifies tokens with an HMAC key from `CINEMA_JWT_SECRET`. The secret must contain at least 32 random bytes and must be set before WildFly starts. A token is signed, not encrypted, so clients can read its claims but cannot change them without invalidating the signature. Revocation is currently held in this application's memory. Restarting the app clears revocations and a multi-server deployment would need shared storage.
 
 ## Build and redeploy
 
@@ -44,7 +46,7 @@ Wait for WildFly to report deployment success. Then run the HTTP walkthrough in 
 
 ## Verification status
 
-`mvnw.cmd -DskipTests package` completed with `BUILD SUCCESS`, compiling 74 Java source files and generating `target/MovieTicketBooking-1.0-SNAPSHOT.war`. Tests were skipped as requested. The Windows curl walkthrough was run against the local WildFly server: customer login 200, public movies/showtimes/seats 200, booking 201, duplicate seat 409, second customer login 200, and second customer reading the booking 404. An ADMIN then read the real confirmation code with 200. The server log also contains an unrelated Java 25 bytecode failure for the separate `jakartaee-course` deployment; it did not prevent these CINÉMA API requests from succeeding.
+The Windows curl walkthrough was previously run against local WildFly: customer login 200, public movies/showtimes/seats 200, booking 201, duplicate seat 409, second customer login 200, and second customer reading the booking 404. An ADMIN then read the real confirmation code with 200. JWT support was added afterward. The current Maven test suite passes, but the updated JWT flow still needs a live WildFly walkthrough with `CINEMA_JWT_SECRET` set. The server log had an unrelated Java 25 bytecode failure for a separate deployment, which did not prevent the earlier CINÉMA requests from succeeding.
 
 ## What I can explain
 

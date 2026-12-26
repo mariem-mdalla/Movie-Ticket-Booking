@@ -11,7 +11,7 @@ import java.util.Optional;
 @ApplicationScoped
 public class MovieRepository {
 
-    @PersistenceContext(unitName = "MovieTicketBookingDevPU")
+    @PersistenceContext(unitName = "MovieTicketBookingPU")
     private EntityManager entityManager;
 
     public List<Movie> findAll() {

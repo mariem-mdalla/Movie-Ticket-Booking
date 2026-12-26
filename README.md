@@ -1,75 +1,90 @@
 # Movie Ticket Booking
 
-This is a university movie-ticket booking project built with Jakarta EE 11, Java 21, Maven, and WildFly. It includes movie/showtime browsing, seat booking, customer accounts, and reservation history.
+A Jakarta EE 11 cinema booking application using Java 21, Maven, WildFly, JPA and JAX-RS.
 
-## Prerequisites
+## Development with H2
 
-- Eclipse Temurin JDK 21
-- Maven (the Maven wrapper is included)
-- WildFly 41.0.1.Final for manual deployment. WildFly 41 supports the Jakarta EE 11 platform on Java 21.
-
-## Local demonstration accounts
-
-These accounts are seeded for local development demonstrations only. New registrations always receive the CUSTOMER role.
-
-| Role | Username | Password |
-| --- | --- | --- |
-| ADMIN | `admin` | `Admin123!` |
-| ADMIN | `admin2` | `Admin456!` |
-| CUSTOMER | `demo-customer` | `Customer123!` |
-
-Do not use these demonstration credentials on a public or production server.
-
-## Movie posters
-
-Admins can upload JPG or PNG posters up to 2 MB from the movie form. The files are stored outside the WAR in the server user's `~/.cinema-movie-ticket-booking/posters` folder; set the Java system property `movie.poster.dir` to use a different folder. Keep this folder backed up with the database because movie records refer to the stored poster paths.
-
-## Build
-
-From the project root, run:
+1. Install JDK 21 and WildFly 41.0.1.Final. Open PowerShell in a clean checkout of the project.
+2. Build the default development WAR.
 
 ```powershell
 .\mvnw.cmd clean package
 ```
 
-If the wrapper fails and Maven is installed on your PATH, run:
+3. Generate an API signing key in the PowerShell window that will start WildFly. Keep the same value across restarts if existing tokens should remain valid. Do not save it in the repository.
 
 ```powershell
-mvn clean package
+$jwtBytes = [byte[]]::new(32)
+[Security.Cryptography.RandomNumberGenerator]::Fill($jwtBytes)
+$env:CINEMA_JWT_SECRET = [Convert]::ToBase64String($jwtBytes)
 ```
 
-The WAR is written to `target/MovieTicketBooking-1.0-SNAPSHOT.war`.
-
-## Automated tests
-
-Run `.\mvnw.cmd test` (or `mvn test` with Maven installed) using Java 21.
-The tests run in the JVM with an in-memory H2 database and do not require WildFly.
-
-- `BookingServiceTest` protects seat validation and reservation ownership rules.
-- `AdminServiceTest` protects administrator access and check-in transitions.
-- `ReservationRepositoryTest` protects the parameterized reservation lookup against a real database.
-- `ConcurrentBookingTest` protects the one-seat-per-showtime rule under concurrent transactions.
-- `ReservationResourceTest` protects booking responses, API access checks, and error status mapping.
-
-## Manual deployment outside IntelliJ
-
-The server is expected at `C:\servers\wildfly-41.0.1.Final`. Open a terminal and start it:
+4. Start WildFly in that same terminal and wait for startup.
 
 ```powershell
-Set-Location C:\servers\wildfly-41.0.1.Final\bin
+Set-Location 'C:\servers\wildfly-41.0.1.Final\bin'
 .\standalone.bat
 ```
 
-In a second terminal, from the project root, copy the WAR into WildFly's deployment directory:
+5. From the project root in another terminal, copy the WAR to the deployment scanner.
 
 ```powershell
-Copy-Item .\target\MovieTicketBooking-1.0-SNAPSHOT.war C:\servers\wildfly-41.0.1.Final\standalone\deployments\
+Copy-Item .\target\MovieTicketBooking-1.0-SNAPSHOT.war 'C:\servers\wildfly-41.0.1.Final\standalone\deployments\' -Force
 ```
 
-After deployment completes, open:
+6. Wait for deployment success in the server log. Open http://localhost:8080/MovieTicketBooking-1.0-SNAPSHOT/.
 
-```text
-http://localhost:8080/MovieTicketBooking-1.0-SNAPSHOT/
+The development build uses ExampleDS with H2 and recreates the schema on startup. Development data can be lost on redeployment. The sample data and accounts are seeded by default.
+
+## Production with PostgreSQL
+
+1. Use a Supabase project or install local PostgreSQL. For Supabase, use **Connect → Session pooler** and copy the host, port, database and username. The schema has already been created if you see all seven tables in Supabase.
+2. Download the PostgreSQL JDBC driver, set CINEMA_DB_URL, CINEMA_DB_USER and CINEMA_DB_PASSWORD, and set a persistent random CINEMA_JWT_SECRET in the protected environment that starts WildFly. Then register the driver and CinemaPostgresDS with the CLI.
+3. Build the production WAR from the project root.
+
+```powershell
+.\mvnw.cmd -Pproduction clean package
 ```
 
-The Milestone 7 WAR builds with the Maven wrapper. WildFly deployment and browser authentication checks were not performed in this run.
+4. Deploy the WAR using the WildFly CLI. Check the server log for successful schema validation and test the application.
+5. Provision an administrator securely, configure HTTPS and verify the session cookie. Back up the database and poster directory.
+
+Follow the exact commands in [PostgreSQL setup](docs/POSTGRESQL_SETUP.md). The production profile uses Hibernate validate and leaves schema changes to reviewed SQL migrations. Always use clean when switching profiles.
+
+Sample movies, rooms, seats and showtimes default to off in production. Set CINEMA_SEED_SAMPLES=true in the WildFly process environment before startup to enable them. Demo accounts are restricted to the development build and require sample seeding to be enabled.
+
+## Tests
+
+Run `.\mvnw.cmd test` or `mvn test` with Java 21. The tests use H2 in memory and do not require WildFly. The latest production-profile clean package completed 14 tests with zero failures.
+
+- `BookingServiceTest` protects seat validation and reservation ownership.
+- `AdminServiceTest` protects administrator access and check-in transitions.
+- `ReservationRepositoryTest` protects the parameterized reservation lookup.
+- `ConcurrentBookingTest` protects seat uniqueness under concurrent transactions.
+- `ReservationResourceTest` protects booking responses, API access checks and error mapping.
+- `JwtServiceTest` protects token claims, expiration and logout revocation.
+
+## Roles and development accounts
+
+CUSTOMER accounts can book seats and view their own reservations. ADMIN accounts manage movies and showtimes, check in reservations and can view any reservation. Public registration creates CUSTOMER accounts.
+
+| Role | Development username | Development password |
+| --- | --- | --- |
+| ADMIN | admin | Admin123! |
+| ADMIN | admin2 | Admin456! |
+| CUSTOMER | demo-customer | Customer123! |
+
+These accounts are never seeded by the production build.
+
+## API and posters
+
+The JSON endpoints are documented in [API reference](docs/api.md). The Windows API walkthrough is in `requests/milestone-9-api.ps1`. REST login returns a 15-minute signed Bearer token. API calls can use that token; browser pages continue to use HttpSession. Set `CINEMA_JWT_SECRET` before starting WildFly. Revoked tokens are tracked in application memory, so restart invalidates all tokens and multi-server deployments need shared revocation storage.
+
+Admins can upload JPG or PNG posters up to 2 MB. Posters live in the server user's `~/.cinema-movie-ticket-booking/posters` directory. Set the Java system property `movie.poster.dir` to change the location. Back up this directory with the database.
+
+## Known limitations
+
+- No password reset or change-password flow.
+- No email delivery, temporary seat holding or cancellation flow.
+- Room conflicts are checked when creating showtimes, including a 20-minute turnaround. Editing a movie's duration does not recheck existing schedules. A customer's overlapping bookings are not checked.
+- Production deployment, HTTPS cookie behavior and PostgreSQL backup/restore still require verification in the target environment.

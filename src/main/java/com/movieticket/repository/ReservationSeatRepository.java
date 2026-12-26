@@ -9,7 +9,7 @@ import java.util.List;
 @ApplicationScoped
 public class ReservationSeatRepository {
 
-    @PersistenceContext(unitName = "MovieTicketBookingDevPU")
+    @PersistenceContext(unitName = "MovieTicketBookingPU")
     private EntityManager entityManager;
 
     public List<Long> findTakenSeatIds(Long showtimeId) {

@@ -4,6 +4,7 @@ import com.movieticket.api.dto.LoginRequest;
 import com.movieticket.api.dto.LoginResponse;
 import com.movieticket.security.AuthenticatedUser;
 import com.movieticket.security.SecuritySupport;
+import com.movieticket.security.JwtService;
 import com.movieticket.service.AuthService;
 import jakarta.inject.Inject;
 import jakarta.servlet.http.HttpServletRequest;
@@ -22,6 +23,7 @@ import java.util.Optional;
 @Produces(MediaType.APPLICATION_JSON)
 public class AuthResource {
     @Inject private AuthService authService;
+    @Inject private JwtService jwtService;
     @Context private HttpServletRequest request;
 
     @POST
@@ -45,13 +47,17 @@ public class AuthResource {
         session.setAttribute(SecuritySupport.USERNAME, user.username());
         session.setAttribute(SecuritySupport.ROLE, user.role().name());
         SecuritySupport.rotateCsrfToken(session);
+        String token = jwtService.issue(user.id(), user.username(), user.role());
         return Response.ok(new LoginResponse(user.username(), user.role().name(),
-                (String) session.getAttribute(SecuritySupport.CSRF_TOKEN))).build();
+                (String) session.getAttribute(SecuritySupport.CSRF_TOKEN),
+                token, "Bearer", JwtService.LIFETIME_SECONDS)).build();
     }
 
     @POST
     @Path("/logout")
     public Response logout() {
+        String token = JwtService.bearerToken(request.getHeader("Authorization"));
+        if (token != null) jwtService.revoke(token);
         HttpSession session = request.getSession(false);
         if (session != null) session.invalidate();
         return Response.noContent().build();

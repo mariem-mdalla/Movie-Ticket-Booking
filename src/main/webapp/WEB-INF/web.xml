@@ -6,6 +6,7 @@
     <session-config>
         <cookie-config>
             <http-only>true</http-only>
+            <secure>false</secure>
         </cookie-config>
     </session-config>
     <welcome-file-list>

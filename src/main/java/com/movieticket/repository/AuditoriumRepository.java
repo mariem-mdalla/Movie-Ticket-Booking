@@ -12,7 +12,7 @@ import java.util.Optional;
 @ApplicationScoped
 public class AuditoriumRepository {
 
-    @PersistenceContext(unitName = "MovieTicketBookingDevPU")
+    @PersistenceContext(unitName = "MovieTicketBookingPU")
     private EntityManager entityManager;
 
     public List<Auditorium> findAll() {

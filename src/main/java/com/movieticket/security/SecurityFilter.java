@@ -10,6 +10,7 @@ import jakarta.servlet.annotation.WebFilter;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import jakarta.inject.Inject;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -21,6 +22,8 @@ import java.util.List;
 
 @WebFilter("/*")
 public class SecurityFilter implements Filter {
+    @Inject
+    private JwtService jwtService;
 
     @Override
     public void doFilter(ServletRequest servletRequest, ServletResponse servletResponse,
@@ -101,11 +104,24 @@ public class SecurityFilter implements Filter {
                                   boolean stateChanging) throws IOException, ServletException {
         boolean login = "POST".equals(method) && "/api/auth/login".equals(path);
         HttpSession session = request.getSession(false);
-        Long userId = session == null ? null : (Long) session.getAttribute(SecuritySupport.USER_ID);
-        String role = session == null ? null : (String) session.getAttribute(SecuritySupport.ROLE);
+        String authorization = request.getHeader("Authorization");
+        boolean bearerPresented = authorization != null
+                && authorization.regionMatches(true, 0, "Bearer", 0, 6);
+        String bearer = JwtService.bearerToken(authorization);
+        JwtIdentity jwtIdentity = bearer == null || jwtService == null ? null
+                : jwtService.verify(bearer).orElse(null);
+        if (bearerPresented && jwtIdentity == null) {
+            writeApiError(response, HttpServletResponse.SC_UNAUTHORIZED, "Authentication is required.");
+            return;
+        }
+        Long userId = jwtIdentity != null ? jwtIdentity.userId()
+                : session == null ? null : (Long) session.getAttribute(SecuritySupport.USER_ID);
+        String role = jwtIdentity != null ? jwtIdentity.role().name()
+                : session == null ? null : (String) session.getAttribute(SecuritySupport.ROLE);
         request.setAttribute("loggedInUserId", userId);
         request.setAttribute("loggedInUsername", session == null ? null
                 : session.getAttribute(SecuritySupport.USERNAME));
+        if (jwtIdentity != null) request.setAttribute("loggedInUsername", jwtIdentity.username());
         request.setAttribute("loggedInRole", role);
 
         boolean reservationRead = "GET".equals(method)
@@ -123,11 +139,11 @@ public class SecurityFilter implements Filter {
             }
         }
 
-        if (stateChanging && !login && !hasValidCsrfToken(request, true)) {
+        if (stateChanging && !login && jwtIdentity == null && !hasValidCsrfToken(request, true)) {
             writeApiError(response, HttpServletResponse.SC_FORBIDDEN, "A valid CSRF token is required.");
             return;
         }
-        if (stateChanging && !login) {
+        if (stateChanging && !login && jwtIdentity == null) {
             request.setAttribute(SecuritySupport.CSRF_TOKEN,
                     request.getSession(false).getAttribute(SecuritySupport.CSRF_TOKEN));
         } else if (!stateChanging) {

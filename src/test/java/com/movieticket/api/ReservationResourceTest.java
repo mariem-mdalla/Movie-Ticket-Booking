@@ -4,6 +4,8 @@ import com.movieticket.api.dto.ReservationRequest;
 import com.movieticket.entity.ReservationStatus;
 import com.movieticket.security.SecurityFilter;
 import com.movieticket.security.SecuritySupport;
+import com.movieticket.security.JwtService;
+import com.movieticket.entity.Role;
 import com.movieticket.service.*;
 import com.movieticket.service.view.ReservationView;
 import jakarta.servlet.FilterChain;
@@ -17,6 +19,7 @@ import java.net.URI;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import io.jsonwebtoken.security.Keys;
 import static com.movieticket.support.TestWiring.inject;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -72,6 +75,34 @@ class ReservationResourceTest {
         when(request.getHeader("X-CSRF-Token")).thenReturn("token");
         filter.doFilter(request, response, chain);
         verify(chain).doFilter(request, response);
+    }
+
+    @Test void filterAcceptsValidBearerAndRejectsInvalidBearer() throws Exception {
+        when(request.getContextPath()).thenReturn("");
+        when(request.getRequestURI()).thenReturn("/api/reservations");
+        when(request.getMethod()).thenReturn("POST");
+        HttpServletResponse response = mock(HttpServletResponse.class);
+        when(response.getWriter()).thenReturn(new PrintWriter(new StringWriter()));
+        FilterChain chain = mock(FilterChain.class);
+        SecurityFilter filter = new SecurityFilter();
+        JwtService jwt = jwtServiceForTest();
+        inject(filter, "jwtService", jwt);
+        when(request.getHeader("Authorization")).thenReturn("Bearer " + jwt.issue(7L, "mariem", Role.CUSTOMER));
+        filter.doFilter(request, response, chain);
+        verify(chain).doFilter(request, response); // Bearer auth bypasses session CSRF.
+
+        reset(chain);
+        when(request.getHeader("Authorization")).thenReturn("Bearer invalid-token");
+        filter.doFilter(request, response, chain);
+        verify(response).setStatus(401);
+        verifyNoInteractions(chain);
+    }
+
+    private JwtService jwtServiceForTest() throws Exception {
+        var constructor = JwtService.class.getDeclaredConstructor(
+                javax.crypto.SecretKey.class, java.time.Clock.class);
+        constructor.setAccessible(true);
+        return constructor.newInstance(Keys.hmacShaKeyFor(new byte[32]), java.time.Clock.systemUTC());
     }
 
     @Test void mapsMissingAndTakenTo404And409() {
