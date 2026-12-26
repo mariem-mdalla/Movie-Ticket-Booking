@@ -59,6 +59,9 @@
             <c:if test="${sessionScope.authRole eq 'CUSTOMER'}">
                 <a class="button" href="${pageContext.request.contextPath}/my/reservations">My reservations</a>
             </c:if>
+            <c:if test="${sessionScope.authRole eq 'ADMIN'}">
+                <a class="button" href="${pageContext.request.contextPath}/admin">Admin dashboard</a>
+            </c:if>
         </div>
     </main>
     <%@ include file="fragments/footer.jspf" %>

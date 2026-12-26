@@ -20,7 +20,7 @@ This file points to the places where the main security checks happen. The checks
 
 - `SecurityFilter` protects `/my/*`, `/admin/*`, `/book` and `/reservation`.
 - A visitor without a session is redirected to `/login` with a return path built from the in-app request URI and query string. `SecuritySupport.safeReturnPath()` accepts only a path under the current context path; absolute URLs, authorities, backslashes, and paths outside the application are rejected. After login, the visitor returns to the seat map, and the previous checkbox selection is not stored.
-- `/admin/*` requires the ADMIN role. `/book` and `/my/*` require CUSTOMER. A wrong role receives the 403 page. The server enforces these rules even if a visitor manually types a URL.
+- `/admin/*` requires the ADMIN role. `/my/*` requires CUSTOMER. `/book` accepts CUSTOMER or ADMIN: customers reserve for themselves; admins must select a CUSTOMER account or choose the walk-in option. The booking service checks that an acting admin is really an ADMIN and that a selected account is really a CUSTOMER. A walk-in booking is stored under the admin account so staff can retrieve its confirmation code and check it in. A wrong role receives the 403 page.
 
 ## CSRF protection
 

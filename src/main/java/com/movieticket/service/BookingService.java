@@ -45,6 +45,36 @@ public class BookingService {
 
     @TransactionAttribute(TransactionAttributeType.REQUIRED)
     public String reserveSeats(Long showtimeId, List<Long> seatIds, Long userId) {
+        return reserveSeatsForUser(showtimeId, seatIds, userId);
+    }
+
+    @TransactionAttribute(TransactionAttributeType.REQUIRED)
+    public String reserveSeatsForCustomer(Long showtimeId, List<Long> seatIds,
+                                          Long actingAdminId, Long customerId) {
+        User actingAdmin = actingAdminId == null ? null : userRepository.findById(actingAdminId).orElse(null);
+        if (actingAdmin == null || actingAdmin.getRole() != com.movieticket.entity.Role.ADMIN) {
+            throw new SecurityException("Administrator access is required to book for a customer.");
+        }
+        User customer = customerId == null ? null : userRepository.findById(customerId).orElse(null);
+        if (customer == null || customer.getRole() != com.movieticket.entity.Role.CUSTOMER) {
+            throw new BookingValidationException("Choose a valid customer account.");
+        }
+        return reserveSeatsForUser(showtimeId, seatIds, customerId);
+    }
+
+    @TransactionAttribute(TransactionAttributeType.REQUIRED)
+    public String reserveSeatsForWalkInCustomer(Long showtimeId, List<Long> seatIds,
+                                                Long actingAdminId) {
+        User actingAdmin = actingAdminId == null ? null : userRepository.findById(actingAdminId).orElse(null);
+        if (actingAdmin == null || actingAdmin.getRole() != com.movieticket.entity.Role.ADMIN) {
+            throw new SecurityException("Administrator access is required to book for a walk-in customer.");
+        }
+        // The confirmation code is handed to the walk-in customer. With no customer account,
+        // the reservation remains attached to the administering account for staff lookup/check-in.
+        return reserveSeatsForUser(showtimeId, seatIds, actingAdminId);
+    }
+
+    private String reserveSeatsForUser(Long showtimeId, List<Long> seatIds, Long userId) {
         if (showtimeId == null || showtimeId < 1) {
             throw new BookingValidationException("Choose a valid showtime.");
         }

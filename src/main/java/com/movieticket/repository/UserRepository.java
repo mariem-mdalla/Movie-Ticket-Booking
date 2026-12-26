@@ -1,11 +1,13 @@
 package com.movieticket.repository;
 
 import com.movieticket.entity.User;
+import com.movieticket.entity.Role;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 
 import java.util.Optional;
+import java.util.List;
 
 @ApplicationScoped
 public class UserRepository {
@@ -25,6 +27,14 @@ public class UserRepository {
                 .setParameter("username", username)
                 .getResultStream()
                 .findFirst();
+    }
+
+    public List<User> findByRole(Role role) {
+        return entityManager.createQuery(
+                        "SELECT user FROM User user WHERE user.role = :role ORDER BY user.username",
+                        User.class)
+                .setParameter("role", role)
+                .getResultList();
     }
 
     public void save(User user) {

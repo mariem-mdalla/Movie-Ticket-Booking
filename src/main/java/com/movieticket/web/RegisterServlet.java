@@ -1,6 +1,7 @@
 package com.movieticket.web;
 
 import com.movieticket.security.SecuritySupport;
+import com.movieticket.security.AuthenticatedUser;
 import com.movieticket.security.UsernameAlreadyTakenException;
 import com.movieticket.service.AuthService;
 import jakarta.inject.Inject;
@@ -9,6 +10,7 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -53,10 +55,19 @@ public class RegisterServlet extends HttpServlet {
             return;
         }
 
-        String destination = request.getContextPath() + "/login?registered=1";
-        if (returnTo != null) {
-            destination += "&returnTo=" + java.net.URLEncoder.encode(returnTo, StandardCharsets.UTF_8);
+        AuthenticatedUser user = authService.authenticate(username, password)
+                .orElseThrow(() -> new IllegalStateException("New customer account could not be signed in."));
+        HttpSession session = request.getSession(false);
+        if (session == null) {
+            session = request.getSession(true);
         }
+        request.changeSessionId();
+        session.setAttribute(SecuritySupport.USER_ID, user.id());
+        session.setAttribute(SecuritySupport.USERNAME, user.username());
+        session.setAttribute(SecuritySupport.ROLE, user.role().name());
+        SecuritySupport.rotateCsrfToken(session);
+
+        String destination = request.getContextPath() + "/my/reservations";
         response.sendRedirect(response.encodeRedirectURL(destination));
     }
 

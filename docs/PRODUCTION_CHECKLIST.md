@@ -10,8 +10,8 @@ Checked items have code, documentation or recorded test evidence. Deployment che
 - [x] PostgreSQL creation SQL includes all mapped tables and the seat uniqueness constraint.
 - [x] Demo accounts are disabled in production.
 - [x] Sample data is controlled by a setting and defaults to off in production.
-- [x] Database and poster backup and restore instructions are documented.
-- [ ] Verify PostgreSQL connectivity and schema validation on the target server.
+- [ ] Verify the Supabase database backup and restore procedure and back up the poster directory.
+- [ ] Verify Supabase connectivity and schema validation from WildFly.
 - [ ] Provision and verify the first production administrator.
 
 ## Session and application security
@@ -31,9 +31,11 @@ Checked items have code, documentation or recorded test evidence. Deployment che
 
 ## Build and verification
 
-- [x] Production Maven profile builds and packages from a clean target directory with 11 passing tests. The packaged persistence settings were inspected.
+- [x] Production Maven profile built and packaged with 14 passing tests before the latest admin booking changes. The packaged persistence settings were inspected.
+- [ ] Rebuild and rerun the automated suite after the latest admin booking changes.
 - [ ] Build and deploy from a clean checkout on the target server.
 - [ ] Exercise the complete customer and admin flows on a clean WildFly instance.
+- [ ] Verify admin reservations for a registered customer and a walk-in, including retrieving the walk-in confirmation code at check-in.
 - [x] Unit, H2 integration and REST tests passed in Milestone 10.
 - [x] Concurrent booking test exercises the seat uniqueness constraint.
 - [x] Entities and relationships are documented in docs/erd.md.

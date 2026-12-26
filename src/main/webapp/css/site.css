@@ -66,15 +66,19 @@ p { margin: 0.6rem 0; }
     text-decoration: none;
     letter-spacing: 0.02em;
 }
-.site-nav { display: flex; align-items: center; gap: 1.1rem; flex-wrap: wrap; }
+.site-nav { display: flex; align-items: center; gap: 1.1rem; flex-wrap: wrap; font-size: 0.94rem; line-height: 1.25; }
 .site-nav a { color: var(--text); text-decoration: none; font-weight: 600; }
 .site-nav a:hover { color: var(--gold); }
-.account-actions { display: flex; align-items: center; gap: 0.85rem; flex-wrap: wrap; }
-.account-actions a { color: var(--text); text-decoration: none; font-weight: 600; }
+.account-actions { display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap; font-size: 0.9rem; line-height: 1.2; }
+.account-actions a { display: inline-flex; align-items: center; justify-content: center; min-width: 6.5rem; min-height: 2.75rem; padding: 0.55rem 1rem; border: 1px solid var(--line); color: var(--text); background: transparent; text-decoration: none; font: inherit; font-weight: 600; transition: border-color 160ms ease, color 160ms ease, background 160ms ease; }
+.account-actions a.is-active { border-color: var(--gold); }
+.account-actions a.account-register { border-color: var(--gold); background: var(--gold); color: #17150f; }
 .account-actions a:hover { color: var(--gold); }
-.account-name { color: var(--muted); font-size: 0.9rem; }
+.account-actions a.account-register:hover { background: #d6b575; color: #17150f; }
+.account-name { color: var(--text); font-size: 0.9rem; font-weight: 600; white-space: nowrap; }
+.account-role { display: inline-flex; align-items: center; min-height: 1.55rem; padding: 0.12rem 0.48rem; border: 1px solid var(--gold-dark); color: var(--gold); font-size: 0.68rem; font-weight: 750; letter-spacing: 0.1em; line-height: 1; text-transform: uppercase; }
 .logout-form { display: inline-flex; margin: 0; }
-.logout-form button { min-height: 2.75rem; padding: 0.55rem 1rem; border: 1px solid var(--line); border-radius: 0; background: transparent; color: var(--text); font-family: inherit; font-size: 0.9rem; font-weight: 500; cursor: pointer; transition: border-color 160ms ease, color 160ms ease, background 160ms ease; }
+.logout-form button { width: 6.5rem; min-height: 2.75rem; padding: 0.55rem 1rem; border: 1px solid var(--line); border-radius: 0; background: transparent; color: var(--text); font: inherit; font-weight: 600; cursor: pointer; transition: border-color 160ms ease, color 160ms ease, background 160ms ease; }
 .logout-form button:hover { border-color: var(--gold); background: rgba(200, 163, 93, 0.08); color: var(--gold); }
 
 main.page-shell { flex: 1; padding-top: clamp(1.5rem, 4vw, 3rem); padding-bottom: 3rem; }
@@ -125,6 +129,7 @@ button:disabled { cursor: not-allowed; opacity: 0.48; }
 .date-heading { margin-bottom: 1rem; color: var(--muted); }
 .error-card { border-color: rgba(217, 107, 101, 0.55); border-left: 0.35rem solid var(--red); }
 .error-card h1, .error-card .error-message { color: #f08b83; }
+.error-card--access h1 { color: var(--text); font-weight: 400; }
 .error-message { padding: 0.7rem 0.9rem; border-radius: 0.55rem; background: rgba(217, 107, 101, 0.12); }
 .error-message:empty { display: none; }
 .field-error { display: block; color: #f08b83; font-size: 0.92rem; }
@@ -332,6 +337,9 @@ h1, h2, h3 { color: var(--text); font-weight: 500; }
 .seat-legend { justify-content: center; padding-top: 1rem; border-top: 1px solid var(--line); }
 .legend-swatch { border-radius: 0.12rem; }
 .booking-summary { position: sticky; top: 1rem; margin: 0; border-radius: 0; }
+.admin-customer-picker { margin: 0.25rem 0; text-align: left; }
+.admin-customer-picker label { color: var(--muted); font-size: 0.76rem; font-weight: 650; letter-spacing: 0.1em; text-transform: uppercase; }
+.admin-customer-picker select { width: 100%; min-height: 2.8rem; }
 .booking-summary .eyebrow { margin-bottom: 0.6rem; }
 .booking-summary h2 { font-size: 1.5rem; }
 .summary-seats { min-height: 3rem; padding: 0.8rem; border: 1px dashed var(--line); color: var(--text); }
@@ -393,37 +401,6 @@ button.button--wide { width: 100%; border-radius: 0; }
 .auth-page { display: flex; min-height: 100vh; flex-direction: column; }
 .auth-page .site-nav a::after { display: none; content: none; }
 .auth-page .site-nav a.is-active::after { display: block; content: ""; }
-.account-actions a.account-register {
-    padding: 0.55rem 1rem;
-    background: var(--gold);
-    color: #17150f;
-    text-decoration: none;
-}
-.account-actions a.account-register:hover { background: #d6b575; color: #17150f; }
-.auth-page .account-actions a[href$="/login"], .auth-page .account-actions a.account-register {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    box-sizing: border-box;
-    min-width: 7rem;
-    min-height: 2.75rem;
-    padding: 0.55rem 1rem;
-    border: 1px solid var(--line);
-    color: var(--text);
-    background: transparent;
-    text-decoration: none;
-}
-.auth-page .account-actions a[href$="/login"].is-active {
-    border-color: var(--gold);
-    background: rgba(200, 163, 93, 0.08);
-}
-.auth-page .account-actions a.account-register {
-    border-color: var(--gold);
-    background: var(--gold);
-    color: #17150f;
-}
-.auth-page .account-actions a[href$="/login"]:hover { border-color: var(--gold); color: var(--gold); }
-.auth-page .account-actions a.account-register:hover { background: #d6b575; color: #17150f; }
 .auth-page .site-nav a.is-active::after { display: block; content: ""; }
 
 .page-shell.auth-layout {

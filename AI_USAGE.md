@@ -10,6 +10,18 @@ The production profile clean package succeeded with 11 passing tests. AI inspect
 
 AI added API-only JWT support while preserving browser sessions, added JWT service and filter tests, documented the environment secret and Supabase setup, and updated the API and learning logs. AI ran `mvnw.cmd -B -ntp -Pproduction clean package`: 14 tests passed with 0 failures, 0 errors and 0 skipped, and the production WAR packaged successfully. AI did not connect to Supabase or deploy this JWT update to WildFly. French translation and the remaining page/design work are still on the project TODO list. The user's self-reflection lines remain blank for the user to complete after review.
 
+## Shared header and registration flow
+
+AI unified the shared header action sizing and typography across pages, added an Admin role marker, and updated public registration to create and sign in a CUSTOMER before redirecting to My Reservations by default. The shared Login page remains the admin entry point and the existing admin login redirect goes to the dashboard. No tests or deployment were run for this visual and registration update.
+
+## Supabase-only database instructions
+
+AI replaced the confusing local PostgreSQL setup commands with a Supabase-only WildFly connection guide, renamed the guide to `docs/SUPABASE_SETUP.md`, removed local database creation and restore commands, and updated the README and production notes to point to the remote database. The existing schema is already present in the user's Supabase project and the guide explicitly says not to rerun it. No database connection or deployment was performed during this documentation update.
+
+## Admin box-office booking
+
+AI updated web authorization and booking so an admin can choose a customer account or book for a walk-in customer from the seat page. Customer-account reservations belong to the selected customer; walk-in reservations remain under the admin account so staff can find the confirmation code and check the ticket in. The 403 page was adjusted to match the shared CINÉMA page styling. This change was not tested or deployed.
+
 What I can explain: *(User to fill in.)*
 
 ## Milestone 10

@@ -17,6 +17,9 @@
         <div class="account-actions">
             <c:choose>
                 <c:when test="${not empty sessionScope.authUserId}">
+                    <c:if test="${sessionScope.authRole eq 'ADMIN'}">
+                        <span class="account-role">Admin</span>
+                    </c:if>
                     <span class="account-name"><c:out value="${sessionScope.authUsername}" /></span>
                     <form class="logout-form" method="post" action="${pageContext.request.contextPath}/logout">
                         <input type="hidden" name="_csrf" value="${csrfToken}">

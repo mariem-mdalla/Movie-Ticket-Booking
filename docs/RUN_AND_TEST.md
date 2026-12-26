@@ -8,7 +8,7 @@ This is a local development guide for the existing project. It does not install 
 - The project Maven wrapper (`mvnw.cmd`)
 - WildFly 41.0.1.Final at `C:\servers\wildfly-41.0.1.Final`
 
-The development persistence unit uses WildFly's H2 datasource `java:jboss/datasources/ExampleDS`. Its schema is configured to be created when the app starts. This is a development database, not the PostgreSQL production setup planned for later.
+The development persistence unit uses WildFly's H2 datasource `java:jboss/datasources/ExampleDS`. Its schema is configured to be created when the app starts. Production uses the remote Supabase PostgreSQL database.
 
 ## 1. Build the WAR
 
@@ -111,6 +111,6 @@ The assignment confirms these remaining work areas:
 
 1. REST API: implement the listed movie, showtime, seat-availability, reservation-create, and reservation-by-code endpoints; document the actual routes and responses in `docs/api.md`.
 2. Tests: add unit and integration coverage, especially the required concurrent same-seat case. Two concurrent requests for the same showtime and seat must produce one successful reservation and one handled conflict. Add coverage for authorization/ownership and the API as appropriate.
-3. Production and submission preparation: configure PostgreSQL separately from development H2; complete the README with development and production run steps, test instructions, API summary, demo accounts, and limitations; finish the production checklist; deploy to a clean server and exercise the main flow.
+3. Production and submission preparation: configure Supabase separately from development H2; complete the README with development and production run steps, test instructions, API summary, demo accounts, and limitations; finish the production checklist; deploy to a clean server and exercise the main flow.
 
-Your proposed Milestones 9, 10, and 11 are a sensible way to split those assignment requirements. The assignment's suggested working order groups the API and tests together, followed by PostgreSQL, packaging, and documentation. First finish the Milestone 8 deployment and browser checks above. The screen designs can be prepared in parallel; apply them one screen at a time after the related behavior works.
+Your proposed Milestones 9, 10, and 11 are a sensible way to split those assignment requirements. The assignment's suggested working order groups the API and tests together, followed by the Supabase production connection, packaging, and documentation. First finish the Milestone 8 deployment and browser checks above. The screen designs can be prepared in parallel; apply them one screen at a time after the related behavior works.

@@ -71,6 +71,11 @@ public class AdminService {
         return auditoriumRepository.findAll();
     }
 
+    public List<User> listCustomers(Long actingUserId) {
+        requireAdmin(actingUserId);
+        return userRepository.findByRole(Role.CUSTOMER);
+    }
+
     public void createShowtime(Long actingUserId, Long movieId, Long auditoriumId,
                                LocalDateTime startTime, BigDecimal price) {
         requireAdmin(actingUserId);

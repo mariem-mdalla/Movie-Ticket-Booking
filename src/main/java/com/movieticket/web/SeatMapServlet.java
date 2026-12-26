@@ -2,6 +2,8 @@ package com.movieticket.web;
 
 import com.movieticket.security.SecuritySupport;
 import com.movieticket.service.ShowtimeService;
+import com.movieticket.service.AdminService;
+import com.movieticket.entity.Role;
 import com.movieticket.service.view.SeatMapView;
 import jakarta.inject.Inject;
 import jakarta.servlet.ServletException;
@@ -21,6 +23,8 @@ public class SeatMapServlet extends HttpServlet {
 
     @Inject
     private ShowtimeService showtimeService;
+    @Inject
+    private AdminService adminService;
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -52,6 +56,10 @@ public class SeatMapServlet extends HttpServlet {
         }
 
         request.setAttribute("seatMap", seatMap.get());
+        if (SecuritySupport.currentRole(request) == Role.ADMIN) {
+            request.setAttribute("bookingCustomers",
+                    adminService.listCustomers(SecuritySupport.currentUserId(request)));
+        }
         restorePendingBooking(request, id, seatMap.get());
         request.getRequestDispatcher("/WEB-INF/views/seats.jsp").forward(request, response);
     }

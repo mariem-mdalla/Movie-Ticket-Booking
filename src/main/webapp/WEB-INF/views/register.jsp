@@ -23,7 +23,7 @@
         </section>
 
         <section class="auth-panel card" aria-labelledby="register-heading">
-            <p class="eyebrow">CINÉMA — NEW ACCOUNT</p>
+            <p class="eyebrow">CINÉMA — CUSTOMER ACCOUNT</p>
             <h2 id="register-heading">Create your account</h2>
             <p class="auth-panel__intro">Join CINÉMA to reserve seats and view your bookings.</p>
             <form class="auth-form" method="post" action="${pageContext.request.contextPath}/register">

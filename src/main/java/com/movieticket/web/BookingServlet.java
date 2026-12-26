@@ -3,6 +3,7 @@ package com.movieticket.web;
 import com.movieticket.service.BookingService;
 import com.movieticket.service.SeatAlreadyTakenException;
 import com.movieticket.security.SecuritySupport;
+import com.movieticket.entity.Role;
 import jakarta.inject.Inject;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -52,8 +53,28 @@ public class BookingServlet extends HttpServlet {
         }
 
         try {
-            Long userId = SecuritySupport.currentUserId(request);
-            String confirmationCode = bookingService.reserveSeats(showtimeId, seatIds, userId);
+            Long actingUserId = SecuritySupport.currentUserId(request);
+            String confirmationCode;
+            if (SecuritySupport.currentRole(request) == Role.ADMIN) {
+                String customerSelection = request.getParameter("customerId");
+                if ("walk-in".equals(customerSelection)) {
+                    confirmationCode = bookingService.reserveSeatsForWalkInCustomer(
+                            showtimeId, seatIds, actingUserId);
+                } else {
+                    Long customerId;
+                    try {
+                        customerId = Long.parseLong(customerSelection);
+                    } catch (NumberFormatException | NullPointerException exception) {
+                        redirectBackToSeats(request, response, showtimeId,
+                                "Choose a customer account before confirming this booking.");
+                        return;
+                    }
+                    confirmationCode = bookingService.reserveSeatsForCustomer(
+                            showtimeId, seatIds, actingUserId, customerId);
+                }
+            } else {
+                confirmationCode = bookingService.reserveSeats(showtimeId, seatIds, actingUserId);
+            }
             response.sendRedirect(response.encodeRedirectURL(
                     request.getContextPath() + "/reservation?code=" + confirmationCode));
         } catch (SeatAlreadyTakenException exception) {

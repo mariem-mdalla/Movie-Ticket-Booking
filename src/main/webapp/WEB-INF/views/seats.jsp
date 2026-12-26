@@ -73,6 +73,19 @@
             <aside id="booking-summary" class="booking-summary card" aria-live="polite">
                 <p class="eyebrow">BOOKING SUMMARY</p>
                 <h2>Your seats</h2>
+                <c:if test="${sessionScope.authRole eq 'ADMIN'}">
+                    <div class="form-field admin-customer-picker">
+                        <label for="customerId">Book for customer</label>
+                        <select id="customerId" name="customerId" required>
+                            <option value="">Choose a customer account</option>
+                            <option value="walk-in">Walk-in customer · no account</option>
+                            <c:forEach var="customer" items="${bookingCustomers}">
+                                <option value="${customer.id}"><c:out value="${customer.username}" /></option>
+                            </c:forEach>
+                        </select>
+                        <span class="form-hint">Account bookings appear in the customer’s reservations. Walk-in bookings stay under the admin account for staff lookup.</span>
+                    </div>
+                </c:if>
                 <p id="selected-seats" class="summary-seats">None</p>
                 <div class="summary-total"><span>Total</span><strong><span id="booking-total">0.00</span> TND</strong></div>
                 <button id="confirm-booking" class="button--wide" type="submit" disabled>Confirm reservation</button>

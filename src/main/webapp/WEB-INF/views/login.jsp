@@ -23,7 +23,7 @@
         </section>
 
         <section class="auth-panel card" aria-labelledby="login-heading">
-            <p class="eyebrow">CINÉMA — CUSTOMER LOGIN</p>
+            <p class="eyebrow">CINÉMA — ACCOUNT LOGIN</p>
             <h2 id="login-heading">Welcome back</h2>
             <p class="auth-panel__intro">Sign in to continue to your bookings.</p>
             <c:if test="${not empty notice}">

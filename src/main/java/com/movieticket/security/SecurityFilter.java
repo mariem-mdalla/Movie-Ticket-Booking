@@ -75,7 +75,9 @@ public class SecurityFilter implements Filter {
         boolean loginRequired = myPath || adminPath
                 || "/book".equals(path) || "/reservation".equals(path);
         boolean adminRequired = adminPath;
-        boolean customerRequired = "/book".equals(path) || myPath;
+        boolean customerRequired = myPath;
+        boolean bookingRoleAllowed = !"/book".equals(path)
+                || Role.CUSTOMER.name().equals(roleName) || Role.ADMIN.name().equals(roleName);
 
         if (loginRequired && userId == null) {
             if ("/book".equals(path) && "POST".equals(method)) {
@@ -91,7 +93,8 @@ public class SecurityFilter implements Filter {
             return;
         }
         if ((adminRequired && !Role.ADMIN.name().equals(roleName))
-                || (customerRequired && !Role.CUSTOMER.name().equals(roleName))) {
+                || (customerRequired && !Role.CUSTOMER.name().equals(roleName))
+                || !bookingRoleAllowed) {
             forbidden(request, response, "You do not have permission to access that page.");
             return;
         }
