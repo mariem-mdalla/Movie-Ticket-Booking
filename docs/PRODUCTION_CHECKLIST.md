@@ -4,7 +4,7 @@ Statuses below reflect only the user's personal confirmations from 2026-12-27. A
 
 ## Production database and deployment
 
-- [x] Set the database connection values as environment variables.
+- [x] Set database and JWT configuration values as environment variables.
 - [x] Register the PostgreSQL driver and Supabase datasource in WildFly.
 - [x] Deploy the production WAR to WildFly started outside the IDE. The server was not a fresh installation.
 - [x] Confirm Supabase Row Level Security is enabled.
@@ -14,17 +14,15 @@ Statuses below reflect only the user's personal confirmations from 2026-12-27. A
 - [x] Production configuration resolves Hibernate schema action to `validate`: the Maven production profile sets `cinema.schema.action` to `validate`, and the resources plugin filters `@cinema.schema.action@` in `META-INF/persistence.xml`. This confirms the build configuration.
 - [ ] **Not verified:** every table, foreign key, and column in the generated PostgreSQL schema matches the live database; only the unique seat constraint was confirmed.
 - [ ] **Not verified:** production sample seeding is controlled by the documented setting, including whether rooms and seats can be seeded through that setting.
-- [ ] **Not verified:** a clean-checkout production build and deployment; the user has not run this check.
+- [ ] **Not verified:** clean-checkout build. `BUILD SUCCESS` from a fresh clone has not been reported.
 - [ ] **Not verified — backup and restore procedures are documented, but no restore was executed or tested.**
 
 ## Session and API security
 
 - [x] Confirm the deployed session cookie has `HttpOnly` in its `Set-Cookie` header.
-- [x] Set database and JWT configuration values as environment variables.
 - [x] BCrypt cost 10 was observed in Supabase password hashes with prefixes `$2a$10$` and `$2b$10$`.
 - [x] The controlled error page and JSON error responses were observed without exposed stack traces. The observations do not cover every error path.
-- [x] API logout returned 204 and the same token was rejected afterwards.
-- [ ] **Not verified:** web logout. The API logout result does not confirm the browser logout flow.
+- [x] Web logout was checked in the browser and redirected to the login page.
 - [ ] **Not verified:** the cookie's `Secure` flag. The cookie was inspected over local HTTP. Check the actual `Set-Cookie` response over deployed HTTPS.
 - [ ] **Not verified:** the JWT secret remains the same across WildFly restarts; environment configuration was confirmed, persistence across restart was not.
 - [ ] **Not verified:** token revocation across multiple application instances; the revocation list is in memory.
@@ -32,7 +30,7 @@ Statuses below reflect only the user's personal confirmations from 2026-12-27. A
 - [x] User confirmed another customer's reservation lookup returns `404` on the production deployment.
 - [x] Browser walkthrough confirmed customer browsing, booking and viewing My Reservations, admin movie and showtime creation, check-in and repeated check-in reporting already checked in, and customer access to `/admin` returning 403.
 - [x] Programme remembers the selected date in the same session and resets it after logging in again, as observed by the user.
-- [ ] **Not verified:** separate web-session CSRF checks were not reported.
+- [x] A POST to /login with valid credentials and no _csrf token returned 403 and the Access restricted page, as checked with curl.
 
 ## Automated tests
 
@@ -43,5 +41,7 @@ Statuses below reflect only the user's personal confirmations from 2026-12-27. A
 - [x] README includes development and production steps, test descriptions, roles, demo accounts, request flow, bean scopes, API reference, and known limitations.
 - [x] Supabase backup and restore steps are documented as instructions only.
 - [x] AI usage is recorded with the user's design, Supabase setup, API checks, and reported test results.
-- [ ] **Not verified:** repository contents were checked for secrets, generated output, or IDE/database files before submission.
+- [x] The user checked tracked files, removed four `.idea` files from tracking and added `.idea/` to `.gitignore`. No `target/`, `.war`, `.dump`, `.env` or admin-hash files were tracked.
 - [ ] **Not verified:** final submission tag; the user has not requested one.
+
+

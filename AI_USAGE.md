@@ -30,7 +30,10 @@ For production I set database and JWT environment variables, registered the Post
 
 In the browser I verified customer browsing, booking and viewing My Reservations, admin movie and showtime creation, check-in and the repeated check-in message, and customer access to `/admin` returning 403.
 
+I also checked web logout in the browser and observed a redirect to login. A POST to /login with valid credentials and no _csrf token returned 403 and the Access restricted page when I checked with curl.
+
 ## What I can explain
+
 
 
 

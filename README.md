@@ -135,7 +135,9 @@ flowchart LR
 
 - There is no password reset or change-password flow, email delivery, seat holding, or reservation cancellation.
 - The app does not detect overlapping bookings across a customer's separate reservations. Admin showtime creation does check same-room conflicts and the configured turnaround.
+- Admin booking for a registered customer or walk-in is available on the web seat page only. The API does not support admin booking; `POST /api/reservations` returns `403` for an admin.
 - JWT revocations are stored in memory and are not shared between server instances.
 - There is no French translation or language switch.
 - The Secure session-cookie flag is not verified because the app runs on local HTTP.
 - Supabase backup and restore have not been executed.
+
