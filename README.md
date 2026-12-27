@@ -8,6 +8,12 @@ CINÉMA is a Java 21 and Jakarta EE 11 cinema booking app that lists films and s
 - **ADMIN** accounts sign in through the same login page. Admins manage films and showtimes, check in reservations, view reservations by code, and book seats for registered customers or walk-ins.
 - Public registration cannot create administrators. To provision an admin, register a customer account and promote that exact account in Supabase SQL Editor using the instructions in [Supabase setup](docs/SUPABASE_SETUP.md).
 
+## Booking and scheduling implementation
+
+- `BookingServlet` selects the registered-customer or walk-in booking path for an admin. `BookingService.reserveSeatsForCustomer()` associates the booking with the selected customer. `reserveSeatsForWalkInCustomer()` associates it with the admin account so staff can retrieve the confirmation code.
+- `AdminShowtimeServlet` calls `AdminService.createShowtime()`. The service checks existing screenings in the selected room, including a 20-minute gap after each film. `Showtime.calculateEndTime()` calculates the end from the start and movie duration. `AuditoriumRepository.findByIdForUpdate()` locks the room during creation, and `ShowtimeRepository.findByAuditoriumId()` retrieves its screenings.
+- `BookingService` checks seat availability for the selected showtime. The booking path does not check whether the customer's other reservations overlap in time.
+
 ## Development with H2
 
 1. Start from a clean checkout. Install JDK 21 and WildFly 41.0.1.Final. The development build uses WildFly's H2 `ExampleDS` and creates its schema at startup.
@@ -20,8 +26,9 @@ CINÉMA is a Java 21 and Jakarta EE 11 cinema booking app that lists films and s
 3. Set `CINEMA_JWT_SECRET` in the PowerShell window that will start WildFly. For local development, generate a value with:
 
    ```powershell
-   $jwtBytes = [byte[]]::new(32)
-   [Security.Cryptography.RandomNumberGenerator]::Fill($jwtBytes)
+   $jwtBytes = New-Object byte[] 32
+   $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+   $rng.GetBytes($jwtBytes)
    $env:CINEMA_JWT_SECRET = [Convert]::ToBase64String($jwtBytes)
    ```
 
@@ -56,11 +63,21 @@ CINÉMA is a Java 21 and Jakarta EE 11 cinema booking app that lists films and s
 6. Public registration creates customers only. Provision administrators by promoting a registered account in Supabase SQL Editor, as shown in the setup guide.
 7. Configure HTTPS before exposing the app publicly. The session cookie is HttpOnly; the Secure flag has not been verified because the app currently runs on local HTTP.
 
-The user has confirmed the WildFly datasource setup, production deployment, admin provisioning, and that RLS is enabled and the reservation-seat unique constraint exists in Supabase. The clean-checkout production build and full browser walkthrough are not verified.
+The database and JWT settings were set as environment variables, and the PostgreSQL driver and Supabase datasource were registered in WildFly. The production WAR was deployed to WildFly started outside the IDE on an existing installation. The admin account was created by inserting a BCrypt hash in Supabase. Demo accounts are not created in production. RLS was confirmed enabled on the tables, and the unique constraint on `reservation_seats(showtime_id, seat_id)` was confirmed present.
+
+## Verified production walkthrough
+
+The production walkthrough confirmed that a customer can browse movies and showtimes, book a reservation, and see it in My Reservations. An admin can add a movie, create a showtime, and check in a reservation code. A second check-in reports that the reservation was already checked in. A customer opening `/admin` receives the 403 access-denied page.
+
+The curl checks confirmed movies 200, booking without a token 401, booking as admin 403, empty seat list 400, booking 201, repeat booking of the same seat 409, owner and admin lookup 200, unknown code 404, wrong login 401, logout 204, and the same token after logout 401. A fresh token for another customer returned 404 when reading the reservation.
+
+The Programme was observed to remember the selected date within the same session and reset it after logging in again. A session-scoped bean implements the preference.
+
+`HttpOnly` was observed in the `Set-Cookie` response header. The `Secure` flag is not verified because the cookie was inspected over local HTTP. Check the actual `Set-Cookie` response over deployed HTTPS to verify it. A clean-checkout production build and deployment remain not verified.
 
 ## Supabase backup and restore
 
-The following are instructions only; the user has not executed a backup or restore. For dashboard backups, pg_dump, and pg_restore through Supabase's session pooler, follow [Supabase backup and restore steps](docs/SUPABASE_SETUP.md#backup-and-restore-not-executed).
+The following are instructions only; a backup and restore have not been executed. For dashboard backups, pg_dump, and pg_restore through Supabase's session pooler, follow [Supabase backup and restore steps](docs/SUPABASE_SETUP.md#backup-and-restore-not-executed).
 
 ## Tests
 
@@ -70,7 +87,7 @@ Run the test suite with Java 21 from the project root:
 .\mvnw.cmd test
 ```
 
-WildFly is not required. The production-profile clean build completed 16 tests with 0 failures, 0 errors, and 0 skipped on 2026-12-27.
+WildFly is not required. `mvn test` returned 16 tests, 0 failures. Temporarily removing the database unique constraint caused `ConcurrentBookingTest` to fail. After restoring the constraint, all 16 tests passed. This demonstrates the constraint's importance to the concurrency test.
 
 - `BookingServiceTest` protects seat-count and room validation, unknown showtime handling, and reservation ownership rules.
 - `AdminServiceTest` protects admin authorization and the confirmed, repeated, and cancelled check-in cases.
@@ -82,7 +99,7 @@ WildFly is not required. The production-profile clean build completed 16 tests w
 
 ## API
 
-The JSON REST API is mounted under `/api`. It lists movies, showtimes, and seat availability; accepts reservations; supports reservation lookup by code; and provides login and logout endpoints. The API login returns a short-lived JWT. See [API reference](docs/api.md) for endpoint bodies, authentication, responses, and errors. The user reports exercising the deployed endpoints with curl, including the other-customer `404` on production.
+The JSON REST API is mounted under `/api`. It lists movies, showtimes, and seat availability; accepts reservations; supports reservation lookup by code; and provides login and logout endpoints. The API login returns a short-lived JWT. See [API reference](docs/api.md) for endpoint bodies, authentication, responses, and errors.
 
 ## Development demo accounts
 
@@ -112,11 +129,11 @@ flowchart LR
 
 - Service classes use `@Stateless` because each call handles one operation and they keep no visitor-specific state; the container can manage their transactions and reuse instances.
 - Startup seeders use `@Singleton` because each initializer should be a single application-wide startup component.
-- `BrowsingPreferences` uses `@SessionScoped` because the last programme date belongs to one visitor's session. Logout invalidates that session, so its browsing preference is discarded too.
+- `BrowsingPreferences` uses `@SessionScoped` because the last programme date belongs to one visitor's session. The date was observed to reset after logging in again.
 
 ## Known limitations
 
-- There is no password reset, email delivery, seat holding, or reservation cancellation.
+- There is no password reset or change-password flow, email delivery, seat holding, or reservation cancellation.
 - The app does not detect overlapping bookings across a customer's separate reservations. Admin showtime creation does check same-room conflicts and the configured turnaround.
 - JWT revocations are stored in memory and are not shared between server instances.
 - There is no French translation or language switch.
