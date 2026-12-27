@@ -14,7 +14,7 @@ Statuses below reflect only the user's personal confirmations from 2026-12-27. A
 - [x] Production configuration resolves Hibernate schema action to `validate`: the Maven production profile sets `cinema.schema.action` to `validate`, and the resources plugin filters `@cinema.schema.action@` in `META-INF/persistence.xml`. This confirms the build configuration.
 - [ ] **Not verified:** every table, foreign key, and column in the generated PostgreSQL schema matches the live database; only the unique seat constraint was confirmed.
 - [ ] **Not verified:** production sample seeding is controlled by the documented setting, including whether rooms and seats can be seeded through that setting.
-- [ ] **Not verified:** clean-checkout build. `BUILD SUCCESS` from a fresh clone has not been reported.
+- [x] The user confirmed the clean-checkout build from a fresh clone ended with `BUILD SUCCESS`.
 - [ ] **Not verified — backup and restore procedures are documented, but no restore was executed or tested.**
 
 ## Session and API security
@@ -43,5 +43,6 @@ Statuses below reflect only the user's personal confirmations from 2026-12-27. A
 - [x] AI usage is recorded with the user's design, Supabase setup, API checks, and reported test results.
 - [x] The user checked tracked files, removed four `.idea` files from tracking and added `.idea/` to `.gitignore`. No `target/`, `.war`, `.dump`, `.env` or admin-hash files were tracked.
 - [ ] **Not verified:** final submission tag; the user has not requested one.
+
 
 
