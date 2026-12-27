@@ -5,6 +5,7 @@ import com.movieticket.entity.ReservationStatus;
 import com.movieticket.security.SecurityFilter;
 import com.movieticket.security.SecuritySupport;
 import com.movieticket.security.JwtService;
+import com.movieticket.security.ReservationAccessDeniedException;
 import com.movieticket.entity.Role;
 import com.movieticket.service.*;
 import com.movieticket.service.view.ReservationView;
@@ -115,5 +116,70 @@ class ReservationResourceTest {
             assertEquals(404, notFound.getStatus());
             assertEquals(409, conflict.getStatus());
         }
+    }
+
+    @Test void reservationLookupReturns200ForOwnerAndAdmin404ForOtherCustomerAnd401WithoutToken()
+            throws Exception {
+        var time = LocalDateTime.of(2030, 1, 1, 14, 0);
+        var view = new ReservationView("CODE", "Film", null, 90, "Room", time, time.plusMinutes(90),
+                List.of("A1"), BigDecimal.TEN, BigDecimal.TEN, ReservationStatus.CONFIRMED);
+
+        assertEquals(200, lookupWithBearer(7L, Role.CUSTOMER, view, false));
+        // EJBs can wrap an application exception; ownership denial must still hide the code as 404.
+        assertEquals(404, lookupWithBearer(8L, Role.CUSTOMER, view, true));
+        assertEquals(200, lookupWithBearer(1L, Role.ADMIN, view, false));
+        assertEquals(401, lookupWithoutToken());
+    }
+
+    private int lookupWithBearer(Long userId, Role role, ReservationView view, boolean denied)
+            throws Exception {
+        HttpServletRequest apiRequest = mock(HttpServletRequest.class);
+        when(apiRequest.getContextPath()).thenReturn("");
+        when(apiRequest.getRequestURI()).thenReturn("/api/reservations/CODE");
+        when(apiRequest.getMethod()).thenReturn("GET");
+        when(apiRequest.getSession(true)).thenReturn(mock(HttpSession.class));
+        JwtService jwt = jwtServiceForTest();
+        when(apiRequest.getHeader("Authorization"))
+                .thenReturn("Bearer " + jwt.issue(userId, "viewer", role));
+        HttpServletResponse apiResponse = mock(HttpServletResponse.class);
+        when(apiResponse.getWriter()).thenReturn(new PrintWriter(new StringWriter()));
+        FilterChain chain = mock(FilterChain.class);
+        SecurityFilter filter = new SecurityFilter();
+        inject(filter, "jwtService", jwt);
+        filter.doFilter(apiRequest, apiResponse, chain);
+        verify(chain).doFilter(apiRequest, apiResponse);
+        when(apiRequest.getAttribute("loggedInUserId")).thenReturn(userId);
+
+        BookingService lookupService = mock(BookingService.class);
+        if (denied) {
+            when(lookupService.findByConfirmationCode("CODE", userId))
+                    .thenThrow(new jakarta.ejb.EJBException(new ReservationAccessDeniedException()));
+        } else {
+            when(lookupService.findByConfirmationCode("CODE", userId)).thenReturn(Optional.of(view));
+        }
+        ReservationResource apiResource = inject(inject(new ReservationResource(),
+                "bookingService", lookupService), "request", apiRequest);
+        try {
+            assertNotNull(apiResource.get("CODE"));
+            return 200;
+        } catch (Throwable failure) {
+            try (Response mapped = new ApiExceptionMapper().toResponse(failure)) {
+                return mapped.getStatus();
+            }
+        }
+    }
+
+    private int lookupWithoutToken() throws Exception {
+        HttpServletRequest apiRequest = mock(HttpServletRequest.class);
+        when(apiRequest.getContextPath()).thenReturn("");
+        when(apiRequest.getRequestURI()).thenReturn("/api/reservations/CODE");
+        when(apiRequest.getMethod()).thenReturn("GET");
+        HttpServletResponse apiResponse = mock(HttpServletResponse.class);
+        when(apiResponse.getWriter()).thenReturn(new PrintWriter(new StringWriter()));
+        SecurityFilter filter = new SecurityFilter();
+        inject(filter, "jwtService", jwtServiceForTest());
+        filter.doFilter(apiRequest, apiResponse, mock(FilterChain.class));
+        verify(apiResponse).setStatus(401);
+        return 401;
     }
 }

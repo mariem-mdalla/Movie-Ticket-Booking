@@ -17,11 +17,13 @@ import java.util.NoSuchElementException;
 public class ApiExceptionMapper implements ExceptionMapper<Throwable> {
     @Override
     public Response toResponse(Throwable failure) {
+        if (causedByReservationAccessDenied(failure)) {
+            return response(404, "Resource not found.", Map.of());
+        }
         if (failure instanceof SeatAlreadyTakenException) {
             return response(409, failure.getMessage(), Map.of());
         }
         if (failure instanceof ShowtimeNotFoundException
-                || failure instanceof ReservationAccessDeniedException
                 || failure instanceof NoSuchElementException
                 || failure instanceof jakarta.ws.rs.NotFoundException) {
             return response(404, "Resource not found.", Map.of());
@@ -44,6 +46,16 @@ public class ApiExceptionMapper implements ExceptionMapper<Throwable> {
             return response(status, message, Map.of());
         }
         return response(500, "An unexpected server error occurred.", Map.of());
+    }
+
+    private boolean causedByReservationAccessDenied(Throwable failure) {
+        for (Throwable current = failure; current != null && current.getCause() != current;
+             current = current.getCause()) {
+            if (current instanceof ReservationAccessDeniedException) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private Response response(int status, String message, Map<String, String> fields) {

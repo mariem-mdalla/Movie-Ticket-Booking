@@ -139,3 +139,45 @@ On the seat page, an admin can choose a registered customer or **Walk-in custome
 - Sample data is off by default in production. Set `CINEMA_SEED_SAMPLES=true` before WildFly starts only when you want the app to seed movies, rooms, seats, and showtimes.
 - Supabase database credentials and `CINEMA_JWT_SECRET` must not be committed or pasted into chat.
 - Configure HTTPS before exposing the app publicly, then verify the session cookie has `HttpOnly` and `Secure`.
+
+## Backup and restore (not executed)
+
+These are planned instructions. No dashboard backup, `pg_dump`, or `pg_restore` has been run by the user.
+
+### Review dashboard backups
+
+1. Open the Supabase project dashboard and its database backup page.
+2. Check whether the current plan provides automated backups, record the latest available backup time and retention period, and download a backup if the dashboard offers that option.
+3. Keep the backup file outside the project repository and store it in an access-controlled location.
+
+### Create a logical backup with `pg_dump`
+
+1. Install PostgreSQL command-line tools compatible with the database version.
+2. In Supabase **Connect**, select **Session pooler**. Copy the session-pooler host and username, and confirm the port and database shown by the dashboard. Use the pooler port shown there.
+3. In PowerShell, set the values from the dashboard (the commands below use placeholders), choose a protected destination, then run `pg_dump`. It prompts for the database password.
+
+   ```powershell
+   $poolerHost = 'HOST_FROM_SUPABASE'
+   $poolerPort = 'PORT_FROM_SUPABASE'
+   $poolerUser = 'USER_FROM_SUPABASE'
+   $backupFile = 'C:\secure-backups\cinema.dump'
+   pg_dump --host=$poolerHost --port=$poolerPort --username=$poolerUser --dbname=postgres --format=custom --no-owner --no-acl --file=$backupFile --password
+   ```
+
+4. Confirm the command exits successfully and the dump file exists. Do not put the database password in the command line or save the dump inside this repository.
+
+### Restore with `pg_restore` through the session pooler
+
+1. Choose a separate disposable Supabase project/database for the restore rehearsal. Do not restore over the live project as a test.
+2. In the target project's **Connect → Session pooler**, copy its host, port, and username. Use that target's database password.
+3. Run `pg_restore` against the target database. It prompts for the password.
+
+   ```powershell
+   $restoreHost = 'TARGET_HOST_FROM_SUPABASE'
+   $restorePort = 'TARGET_PORT_FROM_SUPABASE'
+   $restoreUser = 'TARGET_USER_FROM_SUPABASE'
+   $backupFile = 'C:\secure-backups\cinema.dump'
+   pg_restore --host=$restoreHost --port=$restorePort --username=$restoreUser --dbname=postgres --no-owner --no-acl --exit-on-error --single-transaction --password $backupFile
+   ```
+
+4. Review the command output and compare restored table names and row counts with the source project's expected contents. Record the result and date only after completing the restore rehearsal.

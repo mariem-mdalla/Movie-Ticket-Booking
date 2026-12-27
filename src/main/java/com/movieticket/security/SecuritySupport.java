@@ -22,6 +22,12 @@ public final class SecuritySupport {
     }
 
     public static Long currentUserId(HttpServletRequest request) {
+        // API requests authenticated with a JWT have no browser session. SecurityFilter
+        // places the verified identity on the request before dispatching to the resource.
+        Object requestUserId = request.getAttribute("loggedInUserId");
+        if (requestUserId instanceof Long userId) {
+            return userId;
+        }
         HttpSession session = request.getSession(false);
         return session == null ? null : (Long) session.getAttribute(USER_ID);
     }

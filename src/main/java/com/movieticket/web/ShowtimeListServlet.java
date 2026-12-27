@@ -2,6 +2,7 @@ package com.movieticket.web;
 
 import com.movieticket.service.ShowtimeService;
 import com.movieticket.service.MovieService;
+import com.movieticket.session.BrowsingPreferences;
 import jakarta.inject.Inject;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -20,6 +21,8 @@ public class ShowtimeListServlet extends HttpServlet {
     private ShowtimeService showtimeService;
     @Inject
     private MovieService movieService;
+    @Inject
+    private BrowsingPreferences browsingPreferences;
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -30,6 +33,7 @@ public class ShowtimeListServlet extends HttpServlet {
             try {
                 date = LocalDate.parse(dateValue);
                 date.plusDays(1);
+                browsingPreferences.setLastProgrammeDate(date);
             } catch (DateTimeException exception) {
                 showError(request, response, HttpServletResponse.SC_BAD_REQUEST,
                         "The date must use YYYY-MM-DD format.");
@@ -37,7 +41,10 @@ public class ShowtimeListServlet extends HttpServlet {
             }
         }
 
-        LocalDate selectedDate = date == null ? LocalDate.now() : date;
+        LocalDate selectedDate = date != null ? date : browsingPreferences.getLastProgrammeDate();
+        if (selectedDate == null) {
+            selectedDate = LocalDate.now();
+        }
         Long movieId = parseMovieId(request.getParameter("movieId"));
         if (request.getParameter("movieId") != null && movieId == null) {
             showError(request, response, HttpServletResponse.SC_BAD_REQUEST,
@@ -55,7 +62,7 @@ public class ShowtimeListServlet extends HttpServlet {
         }
         request.setAttribute("selectedDate", selectedDate);
         request.setAttribute("selectedMovieId", movieId);
-        request.setAttribute("showtimes", showtimeService.listShowtimes(date, movieId));
+        request.setAttribute("showtimes", showtimeService.listShowtimes(selectedDate, movieId));
         request.getRequestDispatcher("/WEB-INF/views/showtimes.jsp").forward(request, response);
     }
 

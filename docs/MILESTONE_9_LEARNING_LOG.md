@@ -7,7 +7,7 @@ AI wrote this milestone. Read the classes and run the API walkthrough before rel
 - `ApiApplication` mounts JAX-RS under `/api`, so resource paths such as `/movies` become `/api/movies`.
 - `MovieResource` handles the public movie-list request. It calls `MovieService` and turns the service results into movie records.
 - `ShowtimeResource` handles the public showtime list and seat-map requests. It parses the optional date at the HTTP boundary and calls `ShowtimeService` for schedule and seat availability.
-- `ReservationResource` handles reservation creation and lookup. It gets the identity from the shared web session and delegates booking and reservation access to `BookingService`.
+- `ReservationResource` handles reservation creation and lookup. It gets the authenticated user ID set by `SecurityFilter` for either a Bearer JWT or a browser session, then delegates booking and reservation access to `BookingService`.
 - `AuthResource` handles JSON login and logout. Login delegates password checking to `AuthService`, replaces the old session ID, stores the same identity fields as web login, and returns the new CSRF token. Logout invalidates the session.
 - `ApiDtoMapper` copies the fields needed by the API from service results into response records. It does not query the database or decide booking rules.
 - `ApiExceptionMapper` is the one JAX-RS error translator. It maps validation, missing-resource, seat-conflict, and unexpected errors to JSON without exposing server details.
@@ -44,9 +44,11 @@ Copy-Item '.\target\MovieTicketBooking-1.0-SNAPSHOT.war' 'C:\servers\wildfly-41.
 
 Wait for WildFly to report deployment success. Then run the HTTP walkthrough in `requests\milestone-9-api.ps1`; it exercises login, cookie and CSRF use, booking, duplicate-seat conflict, and reservation privacy. The Maven package build alone does not verify JAX-RS registration, JSON-B serialization, or live session behavior.
 
-## Verification status
+## User-reported API walkthrough
 
-The Windows curl walkthrough was previously run against local WildFly: customer login 200, public movies/showtimes/seats 200, booking 201, duplicate seat 409, second customer login 200, and second customer reading the booking 404. An ADMIN then read the real confirmation code with 200. JWT support was added afterward. The current Maven test suite passes, but the updated JWT flow still needs a live WildFly walkthrough with `CINEMA_JWT_SECRET` set. The server log had an unrelated Java 25 bytecode failure for a separate deployment, which did not prevent the earlier CINÉMA requests from succeeding.
+On 2026-12-27, the user reports testing the API against the deployed app. The user confirmed the public movie, showtime, date-filter/error, and seat-availability checks. The user also confirmed: reservation creation `201`; repeated booking of the same seat `409`; owner lookup `200`; admin lookup `200`; unknown reservation code `404`; booking with no token `401`; admin booking `403`; an empty seat list `400`; wrong login `401`; logout `204`; and the same token after logout `401`.
+
+The user has since confirmed the other-customer reservation lookup returned `404` on production.
 
 ## What I can explain
 

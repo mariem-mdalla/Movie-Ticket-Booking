@@ -15,8 +15,12 @@ AI wrote the JWT implementation and this summary. Use it to prepare an explanati
 
 JWT payloads are signed, not encrypted. Do not put passwords or secrets in claims. The token's role and user ID are trusted only after signature and expiry verification. `CINEMA_JWT_SECRET` must be protected and stay stable across server restarts if currently issued tokens should remain valid. Revocation is in memory, so it is lost on restart and is not shared by multiple server instances. Use persistent shared revocation storage before scaling out.
 
-The user has not yet confirmed which parts they can explain. Review the listed classes and describe the request flow in your own words before the defense.
+The user reports that admin seat booking works. A walk-in reservation is owned by the admin account, and staff gives the confirmation code shown on the confirmation page to the walk-in customer. Confirm the registered-customer and walk-in paths separately during the remaining manual walkthrough.
 
 ## What I can explain
 
-*(User to fill in after review.)*
+## What I did and can explain
+
+- I verified that admin booking works. I still need to check the registered-customer and walk-in choices separately.
+- I understand public registration creates CUSTOMER accounts only. I add another admin by registering an account and promoting its role in Supabase SQL Editor.
+- I understand the API JWT is for REST calls, while browser pages keep using the session cookie.

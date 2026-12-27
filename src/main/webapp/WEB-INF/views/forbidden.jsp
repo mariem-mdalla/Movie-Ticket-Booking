@@ -10,7 +10,7 @@
 </head>
 <body>
     <%@ include file="fragments/header.jspf" %>
-    <main class="page-shell">
+    <main class="page-shell cinema-page">
         <section class="card error-card error-card--access">
             <p class="eyebrow">ACCESS RESTRICTED · 403</p>
             <h1>This page isn’t available for this account.</h1>

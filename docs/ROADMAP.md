@@ -1,58 +1,24 @@
-# Movie Ticket Booking: Roadmap
+# CINÉMA project roadmap
 
-This roadmap records current implementation status and remaining work. Milestones 7 and 8 below are completed feature records; see `docs/TODO.md` for current next steps.
+This file separates implemented project areas from checks that still need the user's own confirmation.
 
-## Current state
+## Milestone status
 
-Milestones 1–9 have implementation in place, including the customer/admin pages and JAX-RS JSON API. The API has a successful package build record in `docs/MILESTONE_9_LEARNING_LOG.md`; live behavior still needs WildFly deployment and the documented request walkthrough.
+| Milestone | Current status |
+| --- | --- |
+| 1–8: application, booking, security, and admin operations | Implemented in the project. The user confirmed admin login and admin seat booking. The full browser walkthrough is not verified. |
+| 9: JSON REST API and JWT login | Implemented. The user reports testing the deployed API cases listed in `docs/PRODUCTION_CHECKLIST.md`, including the other-customer `404` on production. |
+| 10: automated tests | The user reports 15 tests passed with no failures, errors, or skips. `ConcurrentBookingTest` includes a comment explaining why removing the unique constraint would make its assertions fail. |
+| 11: Supabase production setup | The user confirmed environment settings, the PostgreSQL driver and datasource, production WAR deployment, admin provisioning, RLS, the reservation-seat unique constraint, and production cross-customer privacy. Backup/restore, HTTPS Secure cookie behavior, clean-checkout deployment, and browser walkthrough remain not verified. |
 
-The rendered pages include:
+## Existing rendered pages
 
-1. Welcome page (legacy view; the root uses the showtime flow)
-2. Public movie list
-3. Showtime list
-4. Seat map and booking form
-5. Reservation confirmation
-6. Login, registration, and My Reservations
-7. Admin dashboard, movie management, showtime creation, and reservation check-in
-8. Shared error and 403 pages
+The app has a public programme/home page, movie catalogue, showtime list, seat selection, reservation confirmation, login, registration, customer reservations, admin dashboard, movie list and edit form, showtime creation, check-in, and controlled error/access pages. These pages share the CINÉMA header, footer, stylesheet, and dark-and-gold visual system; their content layouts differ to fit each task. The legacy welcome route is retained and is not the root programme page.
 
-The seat-status URL returns JSON for the seat map's refresh and is not an HTML page. `index.jsp` forwards to the welcome page; it is not a separate screen.
+The current header and footer do not link to Rooms, Access, Contact, or Terms & Privacy routes. Those information pages and Admin Rooms/Users screens do not exist. The header/footer links that remain target existing routes.
 
-## Completed page milestones
+## Next project work
 
-| Page | Milestone | Purpose |
-| --- | ---: | --- |
-| Login | 7 | Authenticate an existing customer or admin. |
-| Register | 7 | Create a customer account; public registration must not allow the ADMIN role. |
-| My Reservations | 7 | Show the signed-in customer's reservations in one list, newest first, and let them reopen details. |
-| 403 Not Allowed | 7 | Explain that the user is signed in but does not have permission for a page or action. |
-| Admin movie list | 8 | Let an admin review the movie catalog and choose a movie to edit. |
-| Add/edit movie form | 8 | Let an admin create a movie or change an existing movie. |
-| Create showtime | 8 | Let an admin choose a movie and room, enter a start time, and set a price. |
-| Check-in by code | 8 | Let an admin look up a reservation code and mark that reservation checked in. |
-
-The root page uses today's showtimes instead of the legacy welcome view. The JSON endpoints are not rendered pages.
-
-## Milestone 7: Customer accounts and reservation history
-
-Completed: Login, Register, My Reservations, 403, customer-only registration, session identity, password hashing, role checks, and reservation ownership. Guest booking returns to its seat map after login.
-
-## Milestone 8: Admin operations
-
-Completed: Admin movie list and edit/create form, showtime creation, and check-in-by-code page with role enforcement. Same-room showtime conflicts and the 20-minute turnaround are checked by the service.
-
-## Later layout pass
-
-Completed: The root uses the showtime flow, `/movies` remains a separate catalog, and the shared CINÉMA layout is applied. The old `welcome.jsp` is retained but is not the root page.
-
-## Decisions already made
-
-- Keep `/movies` as the plain catalog; the root home page shows today's showtimes.
-- After login, return visitors to the same show's seat map. Do not save or restore the checked seat selection.
-- Accept only an in-application return path, never a full URL, to prevent an external redirect.
-- My Reservations is one list, newest first.
-- ADMIN can open any reservation by code; CUSTOMER can open only their own reservation.
-- Use the previously selected dark cinema theme for the layout/design pass.
-
-Keep the learning log and `AI_USAGE.md` updated after each milestone.
+1. Finish the Milestone 11 checks marked **not verified** in `docs/PRODUCTION_CHECKLIST.md` when the user can perform them.
+2. Review the visual pages in a browser; the latest styling changes have not had a browser walkthrough.
+3. French translation is deferred. No other feature work is currently planned.

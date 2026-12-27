@@ -5,16 +5,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Welcome | Movie Ticket Booking</title>
+    <title>Welcome | CINÉMA</title>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/site.css?v=cinema-flow-5">
 </head>
 <body>
     <%@ include file="fragments/header.jspf" %>
-    <main class="page-shell">
-        <section class="card">
-            <h1>Welcome to Movie Ticket Booking</h1>
-            <p>Explore films and today's showtimes.</p>
-            <a class="button" href="${pageContext.request.contextPath}/showtimes">Browse showtimes</a>
+    <main class="page-shell cinema-page">
+        <section class="cinema-hero cinema-hero--compact">
+            <p class="eyebrow">WELCOME TO CINÉMA</p>
+            <h1>Stories on the big screen.</h1>
+            <p class="page-intro">Explore the films in our collection and find a screening time.</p>
+            <a class="button" href="${pageContext.request.contextPath}/showtimes">Browse today’s programme</a>
         </section>
     </main>
     <%@ include file="fragments/footer.jspf" %>

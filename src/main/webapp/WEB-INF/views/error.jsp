@@ -5,13 +5,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Request error | Movie Ticket Booking</title>
+    <title>Request error | CINÉMA</title>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/site.css?v=cinema-flow-5">
 </head>
 <body>
     <%@ include file="fragments/header.jspf" %>
-    <main class="page-shell">
+    <main class="page-shell cinema-page">
         <section class="card error-card">
+            <p class="eyebrow">CINÉMA · REQUEST ERROR</p>
             <h1>We could not show that page</h1>
             <c:choose>
                 <c:when test="${not empty errorMessage}">
